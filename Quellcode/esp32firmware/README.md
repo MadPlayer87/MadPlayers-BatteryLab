@@ -124,4 +124,4 @@ Read-only BLSTATUS2 adds RSSI in dBm for the active Wi-Fi link; NA for LAN or un
 Full ESP-IDF build and real AP switching pending.
 
 
-**2.7.4 – Restart rediscovery:** After a manual ESP32 restart, Windows searches for the same device name for up to 60 seconds, including changed DHCP addresses. The previous address is unverified. Connect is disabled during rediscovery; no automatic test restart. Firmware reports READY only when the TCP listener is available, closes USB/server before manual reboot and logs bind failures. Reflash required for firmware changes; full ESP-IDF build and hardware test pending.
+**2.7.4 – Restart rediscovery:** After a manual ESP32 restart, Windows searches for the same device name for up to 60 seconds, including changed DHCP addresses. The previous address is unverified. Connect is disabled during rediscovery; no automatic test restart. Firmware reports READY only when the TCP listener is available, closes USB/server before manual reboot and logs bind failures. Reflash required for firmware changes; maintainer reports successful practical testing of 2.7.4 on his setup.
