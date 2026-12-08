@@ -1,6 +1,6 @@
 # Security / Sicherheit
 
-Supported version for this initial public beta: 2.6.1 (firmware 2.6). No promise of long-term security maintenance.
+Supported version: 2.7.4. No promise of long-term security maintenance.
 
 Report suspected vulnerabilities privately through GitHub's **Report a vulnerability** mechanism if enabled, or contact the maintainer via a private channel. Never post Wi-Fi passwords, pairing codes, firmware binaries generated with private credentials, DPAPI files, network logs with identifiers or private keys in issues.
 

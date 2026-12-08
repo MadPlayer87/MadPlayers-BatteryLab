@@ -24,6 +24,8 @@ Die Firmware wird für dein Board und deinen individuellen Verbindungscode lokal
 
 ## 3. Flashen aus der Windows-GUI
 
+Auch fabrikneue, leere ESP32-S3 werden unterstützt. Die EXE enthält die Firmware-Quellen; der Assistent benötigt die einmalig installierte ESP-IDF-Toolchain. USB-C COM/UART zum Flashen, USB-OTG zum Tester.
+
 1. Tester abziehen; Waveshare-OTG-Jumper entfernen. ESP32 am Programmieranschluss mit USB-Datenkabel verbinden.
 2. Geräte-Manager → Anschlüsse (COM & LPT): neu hinzugekommenen Port merken.
 3. BatteryLab → **ESP32 Firmware**. Hardware wählen; für Waveshare **Ethernet / PoE** (keine WLAN-Daten nötig) oder WLAN/Fallback. GPIO38/RGB prüfen. DevKit: tatsächlichen LED-Pin und GRB prüfen.
@@ -70,3 +72,7 @@ Zunächst ohne Zelle Erkennung, LED und Messwerte prüfen. Danach unter Aufsicht
 - Ruhepause kann lokal bei frischen Stillstandsdaten nach Bestätigung übersprungen werden.
 - WLAN-RSSI des ESP32 in dBm und vier Signalbalken, Aktualisierung ca. alle 2 s. LAN/PoE zeigt keinen RSSI, alte Firmware liefert „—“. Für RSSI muss die Firmware aktualisiert werden; alle übrigen Änderungen funktionieren mit Firmware 2.6.5.
 - Firmware-Watchdog und Ladegrenzen unverändert. Ein vollständiger ESP-IDF-Build und praktische Windows-/Hardwaretests stehen aus.
+
+## Connection overview / Anschlussübersicht
+
+[Diagram](ANSCHLUSS.md)

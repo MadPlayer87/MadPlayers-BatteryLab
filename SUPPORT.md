@@ -4,11 +4,11 @@
 
 ## English
 
-If BatteryLab helps you with your battery projects, please consider [buying me a coffee](https://buymeacoffee.com/madplayer). Every feature remains free and open source. Voluntary contributions support development, documentation, hardware testing and potential code-signing costs. No payment is required for downloads, updates or features. GitHub stars, bug reports and translations are also welcome.
+Voluntary donations are very welcome! If BatteryLab helps you with your battery projects, please consider [buying me a coffee](https://buymeacoffee.com/madplayer). Every feature remains free and open source. Voluntary contributions support development, documentation, hardware testing and potential code-signing costs. No payment is required for downloads, updates or features. GitHub stars, bug reports and translations are also welcome.
 
 ## Deutsch
 
-Wenn dir BatteryLab bei deinen Batterieprojekten hilft, freue ich mich über einen [freiwilligen Unterstützungsbeitrag](https://buymeacoffee.com/madplayer). Alle Funktionen, Downloads und Updates bleiben kostenlos. Beiträge helfen bei Entwicklung, Dokumentation, Hardwaretests und möglichen Kosten der Codesignierung. Auch GitHub-Sterne, Fehlerberichte und Übersetzungen helfen. Es besteht keinerlei Zahlungspflicht; Beiträge sind keine Zusage steuerlich abzugsfähiger Spenden.
+Freiwillige Spenden sind sehr herzlich willkommen! Wenn dir BatteryLab bei deinen Batterieprojekten hilft, freue ich mich über einen [freiwilligen Unterstützungsbeitrag](https://buymeacoffee.com/madplayer). Alle Funktionen, Downloads und Updates bleiben kostenlos. Beiträge helfen bei Entwicklung, Dokumentation, Hardwaretests und möglichen Kosten der Codesignierung. Auch GitHub-Sterne, Fehlerberichte und Übersetzungen helfen. Es besteht keinerlei Zahlungspflicht; Beiträge sind keine Zusage steuerlich abzugsfähiger Spenden.
 
 ## Funding configuration
 

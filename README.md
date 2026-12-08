@@ -4,7 +4,7 @@
 
 **Free, open-source battery testing software for the YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.4-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-public%20beta-orange)
+![Version](https://img.shields.io/badge/version-2.7.4-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-stable-green)
 
 [🇩🇪 Deutsch](README.de.md) · [User guide (EN)](docs/en/USER-GUIDE.md) · [Firmware / flashing (EN)](docs/en/FLASH.md) · [Troubleshooting](docs/en/TROUBLESHOOTING.md) · [Support the project](SUPPORT.md)
 
@@ -18,7 +18,25 @@ BatteryLab is an independent native Windows application for single-cell battery 
 
 **2.6.5:** Automatic bridge recovery after client disconnect or lost heartbeat. Reopens CH340 if idle confirmation cannot be obtained; reflash required. No test auto-resume.
 
-**2.7.4 – Restart rediscovery:** After a manual ESP32 restart, Windows searches for the same device name for up to 60 seconds, including changed DHCP addresses. The previous address is unverified. Connect is disabled during rediscovery; no automatic test restart. Firmware reports READY only when the TCP listener is available, closes USB/server before manual reboot and logs bind failures. Reflash required for firmware changes; full ESP-IDF build and hardware test pending.
+**2.7.4 – Restart rediscovery:** After a manual ESP32 restart, Windows searches for the same device name for up to 60 seconds, including changed DHCP addresses. The previous address is unverified. Connect is disabled during rediscovery; no automatic test restart. Firmware reports READY only when the TCP listener is available, closes USB/server before manual reboot and logs bind failures. Reflash required for firmware changes; maintainer reports successful practical testing of 2.7.4 on his setup.
+
+
+## Real-world walkthrough: version 2.7.4
+
+These screenshots come from an actual screen recording on 8 December 2026, showing an EVE LF100LA cell being discharged at approximately 50 A. The maintainer reports successful practical testing of 2.7.4 on his setup. This is not independent safety certification. Local network identifiers, credential fields and filesystem paths have been masked.
+
+![Live discharge](docs/images/video-274/01-live-discharge.png)
+
+![Animated chart and hover measurements](docs/images/video-274/live-discharge.gif)
+
+| Feature | Original capture |
+|---|---|
+| Interactive chart tooltip | [Screenshot](docs/images/video-274/02-hover-tooltip.png) |
+| ESP32 diagnostics and Wi-Fi RSSI | [Screenshot](docs/images/video-274/03-esp32-diagnostics.png) |
+| Web interface settings | [Screenshot](docs/images/video-274/04-web-interface.png) |
+| Network diagnostics | [Screenshot](docs/images/video-274/05-network-diagnostics.png) |
+
+[ESP32-S3 connection overview](docs/en/CONNECTION.md)
 
 ## Download and start
 
@@ -27,7 +45,19 @@ BatteryLab is an independent native Windows application for single-cell battery 
 3. Open BatteryLab. Try **Cycle demo** without connecting any battery first. Choose English or German in the header.
 4. For direct USB, choose **USB / COM** and the tester's CH340 COM port. Close the vendor software before connecting. For remote use, follow the [firmware guide](docs/en/FLASH.md).
 
-> **Safety:** Experimental software controls real charge/discharge equipment. Use an independent hardware protection system, a suitable single cell and rated wiring. Start at low current under supervision. Never rely on the PC, network, LED or software watchdog as your only protection. The 50 A defaults are not safe limits for every cell.
+> **Safety:** BatteryLab controls real charge/discharge equipment. Use an independent hardware protection system, a suitable single cell and rated wiring. Start at low current under supervision. Never rely on the PC, network, LED or software watchdog as your only protection. The 50 A defaults are not safe limits for every cell.
+
+## Flash a brand-new ESP32-S3 directly from Windows
+
+A blank dual-USB ESP32-S3 N16R8F can be configured from BatteryLab's built-in firmware wizard. Firmware source is embedded in the EXE. Install ESP-IDF 5.5.x once (5.5.6 recommended); no Arduino IDE or preinstalled BatteryLab firmware required.
+
+1. Stop and disconnect the tester. Connect the ESP32 USB-C COM/USB-UART programming port to the PC.
+2. Open **ESP32 Firmware**, select the board, COM port, ESP-IDF and Wi-Fi credentials if applicable.
+3. Build and flash the firmware. The wizard compiles, writes and verifies the device-specific firmware. Keep the pairing code private.
+4. Unplug the PC, configure host power per board instructions and connect the tester to native USB OTG host.
+5. Discover the device or enter its IP and authenticate in BatteryLab.
+
+[Dual USB connection overview](docs/en/CONNECTION.md). LAN/PoE requires suitable hardware such as Waveshare; the web server runs on Windows.
 
 ## Features
 
@@ -58,7 +88,7 @@ Go 1.23+; run `Build-Windows.cmd` or see [build instructions](docs/BUILD.md). Na
 
 ## ❤️ Support BatteryLab
 
-BatteryLab is free to use, study, modify and share under the MIT license. No activation, subscription or artificial capacity limit. If the project saves you time, please consider a voluntary contribution, a GitHub star, a bug report or testing feedback. See [SUPPORT.md](SUPPORT.md) for the funding status. Contributions are optional and do not unlock features.
+BatteryLab is free to use, study, modify and share under the MIT license. No activation, subscription or artificial capacity limit. Voluntary donations are very welcome! Every contribution helps fund development, hardware testing, documentation and potential code-signing costs. [Buy me a coffee](https://buymeacoffee.com/madplayer). GitHub stars, bug reports and feedback are also welcome. See [SUPPORT.md](SUPPORT.md) for the funding status. Contributions are optional and do not unlock features.
 
 Independent project; not affiliated with YPSDZ, WCH, Espressif or Waveshare. Third-party components retain their own licenses; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 

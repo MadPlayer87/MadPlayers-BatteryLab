@@ -4,7 +4,7 @@
 
 **Freie, quelloffene Software für den Batterietester YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.4-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Öffentliche%20Beta-orange)
+![Version](https://img.shields.io/badge/version-2.7.4-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Stabil-green)
 
 [🇬🇧 English](README.md) · [Bedienungsanleitung](docs/de/BEDIENUNG.md) · [ESP32-Flash-Anleitung](docs/de/FLASH.md) · [Fehlerbehebung](docs/de/FEHLERBEHEBUNG.md) · [Projekt unterstützen](SUPPORT.md)
 
@@ -18,7 +18,25 @@ BatteryLab ist eine native Windows-Anwendung für die Prüfung einzelner Batteri
 
 **2.6.5:** Automatische Wiederherstellung nach Client-Trennung oder Heartbeat-Ausfall, bei Bedarf CH340 neu öffnen. ESP32 neu flashen; kein automatischer Testneustart.
 
-**2.7.4 – Neustart-Wiedererkennung:** Nach manuellem ESP32-Neustart sucht Windows bis zu 60 Sekunden nach dem gleichen Gerätenamen, auch bei geänderter DHCP-IP. Der alte Eintrag wird als unbestätigt gekennzeichnet. Verbinden bleibt während der Suche gesperrt; keine automatische Messungswiederaufnahme. Firmware meldet READY nur bei offenem TCP-Listener, schließt USB und Server vor manuellem Neustart und protokolliert Bindefehler. Firmware neu flashen; vollständiger ESP-IDF-Build und Hardwaretest noch ausstehend.
+**2.7.4 – Neustart-Wiedererkennung:** Nach manuellem ESP32-Neustart sucht Windows bis zu 60 Sekunden nach dem gleichen Gerätenamen, auch bei geänderter DHCP-IP. Der alte Eintrag wird als unbestätigt gekennzeichnet. Verbinden bleibt während der Suche gesperrt; keine automatische Messungswiederaufnahme. Firmware meldet READY nur bei offenem TCP-Listener, schließt USB und Server vor manuellem Neustart und protokolliert Bindefehler. Firmware neu flashen; Praxistest von 2.7.4 laut Entwickler erfolgreich.
+
+
+## Praxiseinblick: Version 2.7.4
+
+Die folgenden Aufnahmen stammen aus einer echten Bildschirmaufzeichnung vom 8. Dezember 2026. Zu sehen ist die laufende Entladung einer EVE LF100LA mit etwa 50 A. Der Entwickler meldet erfolgreiche praktische Tests der Version 2.7.4. Dies ist keine unabhängige Sicherheitszertifizierung. Netzwerkidentifikatoren, Zugangsfelder und lokale Pfade wurden verdeckt.
+
+![Live-Entladung](docs/images/video-274/01-live-discharge.png)
+
+![Animierter Verlauf und Messpunktanzeige](docs/images/video-274/live-discharge.gif)
+
+| Funktion | Originalaufnahme |
+|---|---|
+| Interaktive Messpunkte | [Screenshot](docs/images/video-274/02-hover-tooltip.png) |
+| ESP32-Diagnose und WLAN-RSSI | [Screenshot](docs/images/video-274/03-esp32-diagnostics.png) |
+| Web-Interface-Einstellungen | [Screenshot](docs/images/video-274/04-web-interface.png) |
+| Netzwerkdiagnose | [Screenshot](docs/images/video-274/05-network-diagnostics.png) |
+
+[ESP32-S3 Anschlussübersicht](docs/de/ANSCHLUSS.md)
 
 ## Download und Schnellstart
 
@@ -27,7 +45,21 @@ BatteryLab ist eine native Windows-Anwendung für die Prüfung einzelner Batteri
 3. Programm öffnen und zuerst **Zyklus-Demo** ohne angeschlossene Zelle testen. Oben Deutsch oder Englisch auswählen.
 4. Für USB **USB / COM** und den CH340-Anschluss des Testers wählen. Originalsoftware vorher schließen. Für Netzwerkbetrieb die [Flash-Anleitung](docs/de/FLASH.md) beachten.
 
-> **Sicherheit:** Experimentelle Steuerungssoftware für echte Batterietests. Geeignete Einzelzelle, belastbare Leitungen und unabhängige Hardware-Schutzabschaltung verwenden. Erste Tests mit kleinem Strom unter Aufsicht. PC, Netzwerk, LED und Watchdog ersetzen keinen Hardwareschutz. Die voreingestellten 50 A sind nicht für jede Zelle zulässig.
+> **Sicherheit:** Steuerungssoftware für echte Batterietests. Geeignete Einzelzelle, belastbare Leitungen und unabhängige Hardware-Schutzabschaltung verwenden. Erste Tests mit kleinem Strom unter Aufsicht. PC, Netzwerk, LED und Watchdog ersetzen keinen Hardwareschutz. Die voreingestellten 50 A sind nicht für jede Zelle zulässig.
+
+## Fabrikneuen ESP32-S3 direkt aus Windows flashen
+
+Auch ein leerer ESP32-S3 N16R8F mit zwei USB-Anschlüssen lässt sich direkt aus BatteryLab einrichten. Die Firmware-Quellen sind in der EXE enthalten. Einmalig ESP-IDF 5.5.x (empfohlen 5.5.6) installieren; keine Arduino-IDE und keine vorinstallierte BatteryLab-Firmware erforderlich.
+
+1. Tester stoppen und trennen. ESP32 über den USB-C-COM/USB-UART-Port mit dem PC verbinden.
+2. **ESP32 Firmware** öffnen; Board, COM-Port, ESP-IDF und gegebenenfalls WLAN-Daten wählen.
+3. **Firmware erstellen und aufspielen** anklicken. Der Assistent kompiliert, flasht und verifiziert die individuelle Firmware. Verbindungscode privat sichern.
+4. PC abziehen und die Host-Versorgung nach Herstellerangaben konfigurieren. Den YPSDZ am nativen USB-OTG-Host-Port anschließen.
+5. In BatteryLab automatisch suchen oder die IP manuell eingeben und authentifiziert verbinden.
+
+![ESP32-S3 mit zwei USB-Ports – Funktionsillustration](docs/images/esp32-s3-dual-usb-de.png)
+
+*Symbolische Darstellung; Positionen der Buchsen anhand der Board-Beschriftung prüfen. LAN/PoE nur bei geeigneter Hardware, etwa Waveshare; der Webserver läuft auf Windows. Beim Waveshare vor PC-Anschluss OTG-Jumper nach Herstelleranleitung entfernen. Keine Rückspeisung. [Ausführliche Anschlussübersicht](docs/de/ANSCHLUSS.md).*
 
 ## Funktionen
 
@@ -55,7 +87,7 @@ BatteryLab ist eine native Windows-Anwendung für die Prüfung einzelner Batteri
 
 ## ❤️ Freiwillige Unterstützung
 
-BatteryLab bleibt frei nutzbar, ohne Zeitlimit, Kapazitätslimit oder Lizenzzwang. Wenn dir die Software hilft, freue ich mich über eine freiwillige Unterstützung, einen GitHub-Stern, Fehlerberichte oder Testfeedback. Alle Funktionen bleiben kostenlos. [Unterstützungsmöglichkeiten](SUPPORT.md).
+BatteryLab bleibt frei nutzbar, ohne Zeitlimit, Kapazitätslimit oder Lizenzzwang. Freiwillige Spenden sind sehr herzlich willkommen! Jeder noch so kleine Beitrag hilft bei Entwicklung, Hardwaretests, Dokumentation und möglichen Kosten der Codesignierung. [Jetzt einen Kaffee spendieren ☕](https://buymeacoffee.com/madplayer). Auch GitHub-Sterne, Fehlerberichte und Testfeedback sind willkommen. Alle Funktionen bleiben kostenlos. [Unterstützungsmöglichkeiten](SUPPORT.md).
 
 Unabhängiges Projekt, keine Verbindung zu den Herstellern. MIT-Lizenz für den eigenen Code; Fremdkomponenten behalten ihre jeweiligen Lizenzen ([Hinweise](THIRD-PARTY-NOTICES.md)).
 

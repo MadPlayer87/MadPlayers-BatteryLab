@@ -50,3 +50,7 @@ The host test suite was rerun on the prepared source tree: 81 Go tests (race det
 ## 2.7.3
 
 129 top-level Go tests passed with the race detector. Regression replay uses all nine original frames from the reported short charge, with subsequent idle confirmations simulated. New tests include rejection of unsafe idle voltage, bounded heartbeat retry policy, and a real timeout/recovery on an in-memory duplex connection. Five Python bridge tests and five standalone C++ programs passed (including same-IP roaming policy, expiry, changed IP and unauthenticated session). Windows x64 cross-build passed. Embedded and standalone firmware match. Full ESP-IDF build, real Wi-Fi roaming, Windows rendering and physical tester validation are outstanding. Unsigned binary.
+
+## 2.7.4 – Maintainer validation, 2026-12-08
+
+The maintainer reports successful practical testing of this release. The attached recording documents a real 50 A discharge, chart tooltips, Wi-Fi RSSI and diagnostic dialogs. It does not independently verify every hardware variant or protective function. Historical test limitations above remain historical. The Windows executable is unsigned.

@@ -24,6 +24,8 @@ Firmware is compiled locally for your board and unique pairing code. This releas
 
 ## 3. Flash from the Windows GUI
 
+Brand-new blank ESP32-S3 boards are supported. Firmware source is embedded in the EXE; the wizard requires the installed ESP-IDF toolchain. Use USB-C COM/UART for flashing and native USB OTG for the tester.
+
 1. Disconnect the tester; remove the Waveshare OTG jumper. Connect ESP32's programming port with a data-capable USB cable.
 2. In Device Manager → Ports (COM & LPT), identify the newly appearing COM port.
 3. Open BatteryLab → **ESP32 Firmware**. Choose board; for Waveshare choose **Ethernet / PoE** (no Wi-Fi credentials) or Wi-Fi/fallback. Verify GPIO38/RGB. For DevKit, verify actual LED GPIO and GRB.
@@ -70,3 +72,7 @@ First check discovery, LED and readings without a cell. Then test at low permitt
 - Rest can be skipped locally after confirmation and fresh idle checks.
 - Actual ESP32 Wi-Fi RSSI in dBm and four signal bars, updated about every two seconds. LAN/PoE shows no RSSI; older firmware shows unavailable. Reflash only for RSSI; other changes work with firmware 2.6.5.
 - Watchdog and operating limits unchanged. Full ESP-IDF build and practical Windows/hardware validation remain outstanding.
+
+## Connection overview
+
+[Diagram](CONNECTION.md)
