@@ -1,0 +1,31 @@
+# Local configuration and secrets
+**/sdkconfig
+**/sdkconfig.old
+**/sdkconfig.local
+**/ESP32-Verbindungscode.txt
+**/build/
+**/managed_components/
+*.dpapi
+*.pfx
+*.p12
+*.pem
+*.key
+.env
+.env.*
+*.bin
+*.elf
+*.exe
+*.log
+*.csv
+*_CLEAR_Diagnose.txt
+*_Pruefbericht.json
+*_Pruefbericht.pdf
+__pycache__/
+.vscode/
+.DS_Store
+Thumbs.db
+# Deliberately keep sdkconfig.defaults and checked-in documentation assets.
+
+# Dated portable output
+MadPlayers Battery Lab Logs/
+*_Netzwerkdiagnose.txt

@@ -1,0 +1,165 @@
+=== RUN   TestCatalog
+--- PASS: TestCatalog (0.00s)
+=== RUN   TestCellSettings
+--- PASS: TestCellSettings (0.00s)
+=== RUN   TestCellRatios
+--- PASS: TestCellRatios (0.00s)
+=== RUN   TestReportRoundtrip
+--- PASS: TestReportRoundtrip (0.05s)
+=== RUN   TestProfileSnapshot
+--- PASS: TestProfileSnapshot (0.00s)
+=== RUN   TestHistory
+--- PASS: TestHistory (0.02s)
+=== RUN   TestPDFExample
+--- PASS: TestPDFExample (0.00s)
+=== RUN   TestCycleDemo
+--- PASS: TestCycleDemo (0.00s)
+=== RUN   TestUnexpectedStop
+--- PASS: TestUnexpectedStop (0.00s)
+=== RUN   TestNoData
+--- PASS: TestNoData (0.00s)
+=== RUN   TestWrongMode
+--- PASS: TestWrongMode (0.00s)
+=== RUN   TestPlan
+--- PASS: TestPlan (0.00s)
+=== RUN   TestRepeatedCycles
+--- PASS: TestRepeatedCycles (0.00s)
+=== RUN   TestStartTimeout
+--- PASS: TestStartTimeout (0.00s)
+=== RUN   TestStopConfirmation
+--- PASS: TestStopConfirmation (0.00s)
+=== RUN   TestESPDiscovery
+--- PASS: TestESPDiscovery (0.00s)
+=== RUN   TestESPAuth
+--- PASS: TestESPAuth (0.00s)
+=== RUN   TestFlashSettings
+--- PASS: TestFlashSettings (0.00s)
+=== RUN   TestFlashCredentials
+--- PASS: TestFlashCredentials (0.00s)
+=== RUN   TestFlashEmbedded
+--- PASS: TestFlashEmbedded (0.00s)
+=== RUN   TestFlashDevice
+--- PASS: TestFlashDevice (0.00s)
+=== RUN   TestFlashBatchGuard
+--- PASS: TestFlashBatchGuard (0.00s)
+=== RUN   TestFlashPythonEnv
+--- PASS: TestFlashPythonEnv (0.00s)
+=== RUN   TestFlashExplicitPortAndPreflight
+--- PASS: TestFlashExplicitPortAndPreflight (0.00s)
+=== RUN   TestFlashRGBGPIO
+--- PASS: TestFlashRGBGPIO (0.00s)
+=== RUN   TestFlashLogDelta
+--- PASS: TestFlashLogDelta (0.00s)
+=== RUN   TestWaveshareProfile
+--- PASS: TestWaveshareProfile (0.00s)
+=== RUN   TestDevKitDefaults
+--- PASS: TestDevKitDefaults (0.00s)
+=== RUN   TestHoverNearestSample
+--- PASS: TestHoverNearestSample (0.00s)
+=== RUN   TestHoverFullResolution
+--- PASS: TestHoverFullResolution (0.11s)
+=== RUN   TestHoverPhaseOriginAndIsolation
+--- PASS: TestHoverPhaseOriginAndIsolation (0.00s)
+=== RUN   TestHoverPanelHitTesting
+--- PASS: TestHoverPanelHitTesting (0.00s)
+=== RUN   TestHoverUnrecordedRange
+--- PASS: TestHoverUnrecordedRange (0.00s)
+=== RUN   TestHoverBoxEdges
+--- PASS: TestHoverBoxEdges (0.00s)
+=== RUN   TestHoverFormatting
+--- PASS: TestHoverFormatting (0.00s)
+=== RUN   TestHoverControllerSnapshot
+--- PASS: TestHoverControllerSnapshot (0.00s)
+=== RUN   TestCSVExportImport
+--- PASS: TestCSVExportImport (0.01s)
+=== RUN   TestOriginalCSV
+--- PASS: TestOriginalCSV (0.00s)
+=== RUN   TestLocalePresentation
+--- PASS: TestLocalePresentation (0.00s)
+=== RUN   TestLocaleSettings
+--- PASS: TestLocaleSettings (0.00s)
+=== RUN   TestLocaleViewDoesNotMutate
+--- PASS: TestLocaleViewDoesNotMutate (0.00s)
+=== RUN   TestLocaleWeb
+--- PASS: TestLocaleWeb (0.03s)
+=== RUN   TestLocalePDF
+--- PASS: TestLocalePDF (0.06s)
+=== RUN   TestLocaleFormat
+--- PASS: TestLocaleFormat (0.00s)
+=== RUN   TestMobileReadOnly
+--- PASS: TestMobileReadOnly (0.00s)
+=== RUN   TestNumericSyntax
+--- PASS: TestNumericSyntax (0.00s)
+=== RUN   TestNumericReplacement
+--- PASS: TestNumericReplacement (0.00s)
+=== RUN   TestNumericValue
+--- PASS: TestNumericValue (0.00s)
+=== RUN   TestNumericPresets
+--- PASS: TestNumericPresets (0.00s)
+=== RUN   TestOverlayLimits
+--- PASS: TestOverlayLimits (0.00s)
+=== RUN   TestOverlayPhaseRange
+--- PASS: TestOverlayPhaseRange (0.00s)
+=== RUN   TestPortableMeasurementDirectory
+--- PASS: TestPortableMeasurementDirectory (0.00s)
+=== RUN   TestPortableMeasurementPathFailure
+--- PASS: TestPortableMeasurementPathFailure (0.00s)
+=== RUN   TestETASummaryAndGraphLayout
+--- PASS: TestETASummaryAndGraphLayout (0.00s)
+=== RUN   TestOriginalLogs
+    protocol_test.go:40: 369 RX und 27 TX validiert
+--- PASS: TestOriginalLogs (0.01s)
+=== RUN   TestCommands
+--- PASS: TestCommands (0.00s)
+=== RUN   TestParse
+--- PASS: TestParse (0.00s)
+=== RUN   TestOriginalClearTrace
+--- PASS: TestOriginalClearTrace (0.00s)
+=== RUN   TestGuardedTCP
+--- PASS: TestGuardedTCP (0.00s)
+=== RUN   TestGuardedRejectRaw
+--- PASS: TestGuardedRejectRaw (0.00s)
+=== RUN   TestRawTCPReadTimeout
+--- PASS: TestRawTCPReadTimeout (0.15s)
+=== RUN   TestGraphPhase
+--- PASS: TestGraphPhase (0.00s)
+=== RUN   TestStopRetainsMonitor
+--- PASS: TestStopRetainsMonitor (0.00s)
+=== RUN   TestCompletedCycleRetainsResult
+--- PASS: TestCompletedCycleRetainsResult (0.00s)
+=== RUN   TestClearArchiveAndHardwareAck
+--- PASS: TestClearArchiveAndHardwareAck (0.00s)
+=== RUN   TestClearTimeout
+--- PASS: TestClearTimeout (0.00s)
+=== RUN   TestClearSendFailure
+--- PASS: TestClearSendFailure (0.00s)
+=== RUN   TestClearRefusesRunningOrStale
+--- PASS: TestClearRefusesRunningOrStale (0.00s)
+=== RUN   TestNewTestResetsAndArchives
+--- PASS: TestNewTestResetsAndArchives (0.01s)
+=== RUN   TestAbortRetainsLastLoadedVoltage
+--- PASS: TestAbortRetainsLastLoadedVoltage (0.01s)
+=== RUN   TestVoltageUnknownBeforeActivation
+--- PASS: TestVoltageUnknownBeforeActivation (0.00s)
+=== RUN   TestMonitorCountersRetainedOnHardwareZero
+--- PASS: TestMonitorCountersRetainedOnHardwareZero (0.00s)
+=== RUN   TestClearUnexpectedActivityStops
+--- PASS: TestClearUnexpectedActivityStops (0.00s)
+=== RUN   TestClearCanBeStopped
+--- PASS: TestClearCanBeStopped (0.00s)
+=== RUN   TestETADischarge
+--- PASS: TestETADischarge (0.00s)
+=== RUN   TestETAChargeAndPause
+--- PASS: TestETAChargeAndPause (0.00s)
+=== RUN   TestETARechargePrefersDischarge
+--- PASS: TestETARechargePrefersDischarge (0.00s)
+=== RUN   TestWebAuthorizationAndActions
+--- PASS: TestWebAuthorizationAndActions (0.00s)
+=== RUN   TestWebProfileChangeAndActivityRevoke
+--- PASS: TestWebProfileChangeAndActivityRevoke (0.00s)
+=== RUN   TestWebSnapshotAndReadOnly
+--- PASS: TestWebSnapshotAndReadOnly (0.00s)
+=== RUN   TestWebConfigValidation
+--- PASS: TestWebConfigValidation (0.00s)
+PASS
+ok  	batterylab	1.505s

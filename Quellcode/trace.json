@@ -1,0 +1,1586 @@
+[
+  {
+    "direction": "TX",
+    "hex": "FA 05 00 00 00 00 00 00 05 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 64 00 00 01 5A 00 00 02 00 00 CA 00 00 00 00 0A 0D F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 14 C8 01 7C 00 64 0A 86 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 14 C8 01 7C 00 64 0A 86 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 06 00 00 00 00 00 00 06 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 06 00 00 00 00 00 00 06 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 06 00 00 00 00 00 00 06 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 05 00 00 00 00 00 00 05 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 64 00 00 01 5A 00 00 02 FF 00 CA 00 00 00 00 0A 02 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 14 C8 01 7C 00 64 0A 86 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 14 C8 01 7C 00 64 0A 86 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 14 C8 01 7C 00 64 0A 86 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 14 C8 01 7C 00 64 0A 86 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 02 00 00 00 00 00 00 02 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 14 C8 01 7C 00 64 0A 86 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 14 C8 01 7C 00 64 0A 86 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 14 C8 01 7C 00 64 0A 86 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 14 C8 01 7C 00 64 0A 86 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 14 C8 01 7C 00 64 0A 86 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 14 C8 01 7C 00 64 0A 86 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 14 C8 01 7C 00 64 0A 86 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 14 C8 01 7C 00 64 0A 86 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 21 00 C8 01 7C 00 64 00 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 00 0D BB 00 00 02 FF 00 C8 01 7C 00 64 0A 9C F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 00 0D BD 00 00 02 FF 00 C8 01 7C 00 64 0A 9A F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 00 0D BD 00 00 02 FF 00 C8 01 7C 00 64 0A 9A F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 02 00 00 00 00 00 00 02 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BD 00 00 02 FF 00 C8 01 7C 00 64 0A 94 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 08 00 00 00 00 00 00 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 00 C8 01 7C 00 64 0A 92 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 08 00 00 00 00 00 00 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 00 C8 01 7C 00 64 0A 92 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 00 C8 01 7C 00 64 0A 92 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 02 00 00 00 00 00 00 02 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BB 00 00 02 FF 00 C8 01 7C 00 64 0A 92 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 00 00 00 00 02 FF 00 C8 01 7C 00 64 0A 24 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 00 00 00 00 02 FF 00 C8 01 7C 00 64 0A 24 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 00 00 00 00 02 FF 00 C8 01 7C 00 64 0A 24 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D BC 00 00 02 FF 00 C8 01 7C 00 64 0A 95 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 21 00 C8 01 7C 00 64 00 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 00 0D BC 00 00 02 FF 00 C8 01 7C 00 64 0A 9B F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 00 0D BC 00 00 02 64 00 C8 01 7C 00 64 0A 00 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 6D 0D BD 00 00 02 63 00 C8 01 7C 00 64 0A 6B F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 C2 0D BF 00 00 02 63 00 C8 01 7C 00 64 0A C6 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 C5 0D BF 00 00 02 63 00 C8 01 7C 00 64 0A C1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 C7 0D C0 00 01 02 63 00 C8 01 7C 00 64 0A BD F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 C7 0D C1 00 03 02 63 00 C8 01 7C 00 64 0A BE F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 C7 0D C2 00 04 02 63 00 C8 01 7C 00 64 0A BA F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 C7 0D C2 00 04 02 63 00 C8 01 7C 00 64 0A BA F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 C7 0D C2 00 04 02 63 00 C8 01 7C 00 64 0A BA F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 C7 0D C2 00 05 02 63 00 C8 01 7C 00 64 0A BB F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 C7 0D C2 00 05 02 63 00 C8 01 7C 00 64 0A BB F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 C7 0D C3 00 06 02 63 00 C8 01 7C 00 64 0A B9 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 C7 0D C3 00 07 02 63 00 C8 01 7C 00 64 0A B8 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 C7 0D C3 00 07 02 63 00 C8 01 7C 00 64 0A B8 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 C7 0D C3 00 08 02 63 00 C8 01 7C 00 64 0A B7 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 02 00 00 00 00 00 00 02 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D C4 00 09 02 63 00 C8 01 7C 00 64 0A 78 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 21 01 0A 01 7C 00 64 33 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 00 0D C0 00 09 02 64 01 0A 01 7C 00 64 0A B6 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 00 0D C1 00 09 02 64 01 0A 01 7C 00 64 0A B7 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 14 0D C0 00 09 02 64 01 0A 01 7C 00 64 0A A2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 01 09 0D C4 00 0A 02 63 01 0A 01 7C 00 64 0A BE F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 01 09 0D C4 00 0A 02 63 01 0A 01 7C 00 64 0A BE F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 01 09 0D C5 00 0A 02 63 01 0A 01 7C 00 64 0A BF F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 01 09 0D C5 00 0B 02 63 01 0A 01 7C 00 64 0A BE F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 02 00 00 00 00 00 00 02 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D C5 00 0B 02 63 01 0A 01 7C 00 64 0A B8 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D C1 00 0B 02 64 01 0A 01 7C 00 64 0A BB F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D C1 00 0B 02 64 01 0A 01 7C 00 64 0A BB F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 21 02 14 01 7C 00 64 2E F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D C2 00 0B 02 64 01 0A 01 7C 00 64 0A B8 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 00 0D C2 00 0B 02 64 02 14 01 7C 00 64 0A AB F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 00 0D C1 00 0B 02 64 02 14 01 7C 00 64 0A A8 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 22 0D C2 00 0B 02 64 02 14 01 7C 00 64 0A 89 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 CB 0D C4 00 0C 02 63 02 14 01 7C 00 64 0A 66 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 01 D0 0D C7 00 0C 02 63 02 14 01 7C 00 64 0A 7F F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 09 0D C8 00 0D 02 63 02 14 01 7C 00 64 0A AB F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D CA 00 0E 02 63 02 14 01 7C 00 64 0A B7 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D CA 00 0E 02 63 02 14 01 7C 00 64 0A B7 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D CB 00 0F 02 63 02 14 01 7C 00 64 0A B7 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 13 0D CC 00 10 02 63 02 14 01 7C 00 64 0A A8 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D CD 00 11 02 63 02 14 01 7C 00 64 0A AF F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D CD 00 12 02 63 02 14 01 7C 00 64 0A AC F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D CE 00 13 02 63 02 14 01 7C 00 64 0A AE F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D CE 00 13 02 63 02 14 01 7C 00 64 0A AE F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D CE 00 14 02 63 02 14 01 7C 00 64 0A A9 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 13 0D CF 00 15 02 63 02 14 01 7C 00 64 0A AE F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 13 0D CF 00 16 02 63 02 14 01 7C 00 64 0A AD F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D D0 00 19 02 63 02 14 01 7C 00 64 0A BA F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D D0 00 19 02 63 02 14 01 7C 00 64 0A BA F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D D1 00 19 02 63 02 14 01 7C 00 64 0A BB F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D D1 00 1B 02 63 02 14 01 7C 00 64 0A B9 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D D2 00 1C 02 63 02 14 01 7C 00 64 0A BD F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D D2 00 1F 02 63 02 14 01 7C 00 64 0A BE F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 13 0D D3 00 1F 02 63 02 14 01 7C 00 64 0A B8 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D D4 00 22 02 63 02 14 01 7C 00 64 0A 85 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D D4 00 23 02 63 02 14 01 7C 00 64 0A 84 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 13 0D D4 00 24 02 63 02 14 01 7C 00 64 0A 84 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 13 0D D5 00 26 02 63 02 14 01 7C 00 64 0A 87 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D D5 00 27 02 63 02 14 01 7C 00 64 0A 81 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 13 0D D5 00 28 02 63 02 14 01 7C 00 64 0A 89 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D D5 00 29 02 63 02 14 01 7C 00 64 0A 8F F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 13 0D D6 00 29 02 63 02 14 01 7C 00 64 0A 8B F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D D6 00 2B 02 63 02 14 01 7C 00 64 0A 8E F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D D6 00 2B 02 63 02 14 01 7C 00 64 0A 8E F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 13 0D D6 00 2C 02 63 02 14 01 7C 00 64 0A 8E F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D D6 00 2C 02 63 02 14 01 7C 00 64 0A 89 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D D7 00 2D 02 63 02 14 01 7C 00 64 0A 89 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 02 14 0D D7 00 2E 02 63 02 14 01 7C 00 64 0A 8A F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 02 00 00 00 00 00 00 02 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D D7 00 2E 02 63 02 14 01 7C 00 64 0A 92 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CF 00 2E 02 63 02 14 01 7C 00 64 0A 8A F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CF 00 2E 02 63 02 14 01 7C 00 64 0A 8A F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CF 00 2E 02 63 02 14 01 7C 00 64 0A 8A F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 02 00 00 00 00 00 00 02 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CF 00 2E 02 63 02 14 01 7C 00 64 0A 8A F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 21 02 14 01 7C 00 64 2E F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0C 00 00 0D CF 00 2E 02 63 02 14 01 7C 00 64 0A 84 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 02 00 00 00 00 00 00 02 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CE 00 2E 02 63 02 14 01 7C 00 64 0A 8B F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 08 00 00 00 00 00 00 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CC 00 00 02 FF 02 14 01 7C 00 64 0A 3B F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CD 00 00 02 FF 02 14 01 7C 00 64 0A 3A F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 02 00 00 00 00 00 00 02 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CD 00 00 02 FF 02 14 01 7C 00 64 0A 3A F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CD 00 00 02 FF 02 14 01 7C 00 64 0A 3A F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CC 00 00 02 FF 02 14 01 7C 00 64 0A 3B F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CC 00 00 02 FF 02 14 01 7C 00 64 0A 3B F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CC 00 00 02 FF 02 14 01 7C 00 64 0A 3B F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CC 00 00 02 FF 02 14 01 7C 00 64 0A 3B F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CC 00 00 02 FF 02 14 01 7C 00 64 0A 3B F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CB 00 00 02 FF 02 14 01 7C 00 64 0A 3C F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CB 00 00 02 FF 02 14 01 7C 00 64 0A 3C F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CB 00 00 02 FF 02 14 01 7C 00 64 0A 3C F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CB 00 00 02 FF 02 14 01 7C 00 64 0A 3C F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CB 00 00 02 FF 02 14 01 7C 00 64 0A 3C F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CA 00 00 02 FF 02 14 01 7C 00 64 0A 3D F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 02 00 00 0D CA 00 00 02 FF 02 14 01 7C 00 64 0A 3D F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 05 00 00 00 00 00 00 05 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 64 00 00 01 B2 00 17 02 00 00 D3 00 00 15 00 0A 0E F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 02 00 00 00 00 00 00 02 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 08 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 01 14 C8 01 0F 00 00 D3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 00 00 11 67 00 17 00 61 14 C8 01 0F 00 00 2A 02 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 0C 26 11 3C 00 19 00 68 14 C8 01 0F 00 00 2A 84 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 0F BA 11 2E 00 1B 00 70 14 C8 01 0F 00 00 2A 13 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 33 11 17 00 22 00 8F 14 C8 01 0F 00 00 2A 7E F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C4 11 0D 00 2B 00 B0 14 C8 01 0F 00 00 2A A5 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C7 11 0B 00 2D 00 BC 14 C8 01 0F 00 00 2A AA F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 11 09 00 30 00 C7 14 C8 01 0F 00 00 2A C1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 11 05 00 36 00 DE 14 C8 01 0F 00 00 2A D2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 EF 00 3E 01 10 14 C8 01 0F 00 00 2A 0E F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 E9 00 49 01 3D 14 C8 01 0F 00 00 2A A2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 E8 00 4C 01 48 14 C8 01 0F 00 00 2A D3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 E6 00 4F 01 54 14 C8 01 0F 00 00 2A C2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 E2 00 57 01 76 14 C8 01 0F 00 00 2A 0C F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 E0 00 5D 01 8C 14 C8 01 0F 00 00 2A 0E F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 DF 00 5F 01 98 14 C8 01 0F 00 00 2A 27 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 DB 00 68 01 B9 14 C8 01 0F 00 00 2A 35 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 D9 00 6D 01 D0 14 C8 01 0F 00 00 2A 5B F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 D7 00 73 01 E6 14 C8 01 0F 00 00 2A 7D F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 D6 00 76 02 02 14 C8 01 0F 00 00 2A 9E F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 D5 00 78 02 0D 14 C8 01 0F 00 00 2A 9C F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 D3 00 7E 02 24 14 C8 01 0F 00 00 2A B5 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 D0 00 89 02 51 14 C8 01 0F 00 00 2A 34 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C7 10 CF 00 8C 02 5C 14 C8 01 0F 00 00 2A 2C F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 CC 00 97 02 89 14 C8 01 0F 00 00 2A EE F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 CB 00 9A 02 94 14 C8 01 0F 00 00 2A 09 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 C9 00 9F 02 AA 14 C8 01 0F 00 00 2A C0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 C8 00 A5 02 C1 14 C8 01 0F 00 00 2A 90 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 C7 00 A9 02 D2 14 C8 01 0F 00 00 2A 80 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 C6 00 AA 02 D7 14 C8 01 0F 00 00 2A 87 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 C6 00 AE 02 E8 14 C8 01 0F 00 00 2A BC F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C7 10 C5 00 B1 03 03 14 C8 01 0F 00 00 2A 45 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 C4 00 B4 03 0F 14 C8 01 0F 00 00 2A 42 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C7 10 C3 00 B7 03 1A 14 C8 01 0F 00 00 2A 5C F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 C2 00 BC 03 30 14 C8 01 0F 00 00 2A 73 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C7 10 C1 00 BF 03 3B 14 C8 01 0F 00 00 2A 77 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C7 10 C0 00 C5 03 52 14 C8 01 0F 00 00 2A 65 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 BF 00 C7 03 5D 14 C8 01 0F 00 00 2A 18 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C8 10 BD 00 D0 03 7F 14 C8 01 0F 00 00 2A 2F F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C7 10 BD 00 D3 03 8A 14 C8 01 0F 00 00 2A D6 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 0A 14 C7 10 BB 00 DB 03 AB 14 C8 01 0F 00 00 2A 09 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 02 00 00 00 00 00 00 02 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 10 BB 00 DB 03 AB 14 C8 01 0F 00 00 2A 20 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 0F 00 DB 03 AB 14 C8 01 0F 00 00 2A 95 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 14 00 DB 03 AB 14 C8 01 0F 00 00 2A 8E F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 19 00 DB 03 AB 14 C8 01 0F 00 00 2A 83 F8"
+  },
+  {
+    "direction": "TX",
+    "hex": "FA 02 00 00 00 00 00 00 02 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 1A 00 DB 03 AB 14 C8 01 0F 00 00 2A 80 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 1B 00 DB 03 AB 14 C8 01 0F 00 00 2A 81 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 1D 00 DB 03 AB 14 C8 01 0F 00 00 2A 87 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 1F 00 DB 03 AB 14 C8 01 0F 00 00 2A 85 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 21 00 DB 03 AB 14 C8 01 0F 00 00 2A BB F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 23 00 DB 03 AB 14 C8 01 0F 00 00 2A B9 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 24 00 DB 03 AB 14 C8 01 0F 00 00 2A BE F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 24 00 DB 03 AB 14 C8 01 0F 00 00 2A BE F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 26 00 DB 03 AB 14 C8 01 0F 00 00 2A BC F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 26 00 DB 03 AB 14 C8 01 0F 00 00 2A BC F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 28 00 DB 03 AB 14 C8 01 0F 00 00 2A B2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 29 00 DB 03 AB 14 C8 01 0F 00 00 2A B3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 2A 00 DB 03 AB 14 C8 01 0F 00 00 2A B0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 2A 00 DB 03 AB 14 C8 01 0F 00 00 2A B0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 2B 00 DB 03 AB 14 C8 01 0F 00 00 2A B1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 2C 00 DB 03 AB 14 C8 01 0F 00 00 2A B6 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 2D 00 DB 03 AB 14 C8 01 0F 00 00 2A B7 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 2D 00 DB 03 AB 14 C8 01 0F 00 00 2A B7 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 2E 00 DB 03 AB 14 C8 01 0F 00 00 2A B4 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 2E 00 DB 03 AB 14 C8 01 0F 00 00 2A B4 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 2F 00 DB 03 AB 14 C8 01 0F 00 00 2A B5 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 2F 00 DB 03 AB 14 C8 01 0F 00 00 2A B5 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 30 00 DB 03 AB 14 C8 01 0F 00 00 2A AA F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 30 00 DB 03 AB 14 C8 01 0F 00 00 2A AA F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 30 00 DB 03 AB 14 C8 01 0F 00 00 2A AA F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 31 00 DB 03 AB 14 C8 01 0F 00 00 2A AB F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 31 00 DB 03 AB 14 C8 01 0F 00 00 2A AB F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 32 00 DB 03 AB 14 C8 01 0F 00 00 2A A8 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 32 00 DB 03 AB 14 C8 01 0F 00 00 2A A8 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 33 00 DB 03 AB 14 C8 01 0F 00 00 2A A9 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 33 00 DB 03 AB 14 C8 01 0F 00 00 2A A9 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 33 00 DB 03 AB 14 C8 01 0F 00 00 2A A9 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 33 00 DB 03 AB 14 C8 01 0F 00 00 2A A9 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 34 00 DB 03 AB 14 C8 01 0F 00 00 2A AE F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 34 00 DB 03 AB 14 C8 01 0F 00 00 2A AE F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 34 00 DB 03 AB 14 C8 01 0F 00 00 2A AE F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 34 00 DB 03 AB 14 C8 01 0F 00 00 2A AE F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 34 00 DB 03 AB 14 C8 01 0F 00 00 2A AE F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 35 00 DB 03 AB 14 C8 01 0F 00 00 2A AF F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 35 00 DB 03 AB 14 C8 01 0F 00 00 2A AF F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 35 00 DB 03 AB 14 C8 01 0F 00 00 2A AF F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 36 00 DB 03 AB 14 C8 01 0F 00 00 2A AC F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 36 00 DB 03 AB 14 C8 01 0F 00 00 2A AC F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 36 00 DB 03 AB 14 C8 01 0F 00 00 2A AC F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 36 00 DB 03 AB 14 C8 01 0F 00 00 2A AC F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 36 00 DB 03 AB 14 C8 01 0F 00 00 2A AC F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 36 00 DB 03 AB 14 C8 01 0F 00 00 2A AC F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 36 00 DB 03 AB 14 C8 01 0F 00 00 2A AC F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 37 00 DB 03 AB 14 C8 01 0F 00 00 2A AD F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 37 00 DB 03 AB 14 C8 01 0F 00 00 2A AD F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 37 00 DB 03 AB 14 C8 01 0F 00 00 2A AD F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 37 00 DB 03 AB 14 C8 01 0F 00 00 2A AD F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 37 00 DB 03 AB 14 C8 01 0F 00 00 2A AD F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 37 00 DB 03 AB 14 C8 01 0F 00 00 2A AD F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 37 00 DB 03 AB 14 C8 01 0F 00 00 2A AD F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 37 00 DB 03 AB 14 C8 01 0F 00 00 2A AD F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 37 00 DB 03 AB 14 C8 01 0F 00 00 2A AD F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 37 00 DB 03 AB 14 C8 01 0F 00 00 2A AD F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 38 00 DB 03 AB 14 C8 01 0F 00 00 2A A2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 38 00 DB 03 AB 14 C8 01 0F 00 00 2A A2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 38 00 DB 03 AB 14 C8 01 0F 00 00 2A A2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 38 00 DB 03 AB 14 C8 01 0F 00 00 2A A2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 38 00 DB 03 AB 14 C8 01 0F 00 00 2A A2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 38 00 DB 03 AB 14 C8 01 0F 00 00 2A A2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 38 00 DB 03 AB 14 C8 01 0F 00 00 2A A2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 38 00 DB 03 AB 14 C8 01 0F 00 00 2A A2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 38 00 DB 03 AB 14 C8 01 0F 00 00 2A A2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 38 00 DB 03 AB 14 C8 01 0F 00 00 2A A2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 38 00 DB 03 AB 14 C8 01 0F 00 00 2A A2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 38 00 DB 03 AB 14 C8 01 0F 00 00 2A A2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 38 00 DB 03 AB 14 C8 01 0F 00 00 2A A2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 38 00 DB 03 AB 14 C8 01 0F 00 00 2A A2 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 39 00 DB 03 AB 14 C8 01 0F 00 00 2A A3 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3A 00 DB 03 AB 14 C8 01 0F 00 00 2A A0 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  },
+  {
+    "direction": "RX",
+    "hex": "FA 00 00 00 11 3B 00 DB 03 AB 14 C8 01 0F 00 00 2A A1 F8"
+  }
+]

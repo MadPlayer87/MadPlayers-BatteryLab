@@ -1,0 +1,45 @@
+name: Host tests and Windows build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: Quellcode/go.mod
+          cache: false
+      - name: Go host tests
+        working-directory: Quellcode
+        run: go test -race ./...
+      - name: Legacy bridge tests
+        working-directory: Remote
+        run: python3 -m unittest -v test_bridge
+      - name: C++ host tests
+        run: |
+          for test in ESP32-S3/tests/*_test.cpp; do
+            g++ -std=c++17 "$test" -o /tmp/batterylab-test || exit 1
+            /tmp/batterylab-test || exit 1
+          done
+      - name: Check embedded firmware copy
+        run: diff -r ESP32-S3 Quellcode/esp32firmware
+      - name: Build unsigned Windows x64 executable
+        working-directory: Quellcode
+        env:
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: '0'
+        run: |
+          mkdir -p ../dist
+          go build -trimpath -ldflags='-s -w -H windowsgui' -o ../dist/MadPlayers_BatteryLab_2.7.4.exe .
+          cd ../dist
+          sha256sum MadPlayers_BatteryLab_2.7.4.exe > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BatteryLab-windows-x64-unsigned
+          path: dist/

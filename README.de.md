@@ -1,0 +1,115 @@
+<p align="center"><img src="docs/images/logo.png" alt="MadPlayer’s BatteryLab" width="720"></p>
+
+# MadPlayer’s BatteryLab
+
+**Freie, quelloffene Software für den Batterietester YPSDZ-0550.**
+
+![Version](https://img.shields.io/badge/version-2.7.4-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Öffentliche%20Beta-orange)
+
+[🇬🇧 English](README.md) · [Bedienungsanleitung](docs/de/BEDIENUNG.md) · [ESP32-Flash-Anleitung](docs/de/FLASH.md) · [Fehlerbehebung](docs/de/FEHLERBEHEBUNG.md) · [Projekt unterstützen](SUPPORT.md)
+
+BatteryLab ist eine native Windows-Anwendung für die Prüfung einzelner Batteriezellen. Kein Browser, Home Assistant oder ESPHome erforderlich. Optional gibt es ein Web-Interface für Anzeige und lokal freigegebene Fernsteuerung.
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/madplayer)
+
+[Unterstütze BatteryLab freiwillig](https://buymeacoffee.com/madplayer)
+
+**2.6.2:** Korrektur des Phasenwechsels bei kurzzeitiger Reststrommeldung am plausiblen Lade-/Entladeende. Bestätigung durch zwei Stillstandsrahmen innerhalb von maximal fünf Sekunden; STOPP und Schutzgrenzen bleiben aktiv. Firmware 2.6 unverändert.
+
+**2.6.5:** Automatische Wiederherstellung nach Client-Trennung oder Heartbeat-Ausfall, bei Bedarf CH340 neu öffnen. ESP32 neu flashen; kein automatischer Testneustart.
+
+**2.7.4 – Neustart-Wiedererkennung:** Nach manuellem ESP32-Neustart sucht Windows bis zu 60 Sekunden nach dem gleichen Gerätenamen, auch bei geänderter DHCP-IP. Der alte Eintrag wird als unbestätigt gekennzeichnet. Verbinden bleibt während der Suche gesperrt; keine automatische Messungswiederaufnahme. Firmware meldet READY nur bei offenem TCP-Listener, schließt USB und Server vor manuellem Neustart und protokolliert Bindefehler. Firmware neu flashen; vollständiger ESP-IDF-Build und Hardwaretest noch ausstehend.
+
+## Download und Schnellstart
+
+1. Unter **Releases** die Datei `MadPlayers_BatteryLab_2.7.4.exe` sowie `SHA256SUMS.txt` herunterladen.
+2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.4.exe` vergleichen. Die EXE ist **nicht signiert**; eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
+3. Programm öffnen und zuerst **Zyklus-Demo** ohne angeschlossene Zelle testen. Oben Deutsch oder Englisch auswählen.
+4. Für USB **USB / COM** und den CH340-Anschluss des Testers wählen. Originalsoftware vorher schließen. Für Netzwerkbetrieb die [Flash-Anleitung](docs/de/FLASH.md) beachten.
+
+> **Sicherheit:** Experimentelle Steuerungssoftware für echte Batterietests. Geeignete Einzelzelle, belastbare Leitungen und unabhängige Hardware-Schutzabschaltung verwenden. Erste Tests mit kleinem Strom unter Aufsicht. PC, Netzwerk, LED und Watchdog ersetzen keinen Hardwareschutz. Die voreingestellten 50 A sind nicht für jede Zelle zulässig.
+
+## Funktionen
+
+| Bereich | Funktionen |
+|---|---|
+| Prüfung | CC-Entladen, CC/CV-Laden, Laden → Entladen → Wiederaufladen; bis 20 Entladezyklen |
+| Diagramme | Kombinierte V/A-Kurve, vier Einzelgrafen, Phasenauswahl, Maus-Tooltips, Endzeitschätzung |
+| Auswertung | CSV/PNG, PDF-Berichte, Start-/Endspannung, Zellendatenbank, eigene Profile, Kapazitätsvergleich |
+| Verbindung | USB CH340 9600 8E1, ESP32-Erkennung, Waveshare W5500 Ethernet/PoE, WLAN-Fallback |
+| Oberfläche | Deutsch/Englisch, Hell/Dunkel, optionales Web-Interface |
+
+![Echter historischer Demo-Screenshot](docs/images/chart-real.png)
+
+*Originaler Screenshot einer älteren BatteryLab-Version (1.4), simulierte Messung. Die Menüabbildungen zu 2.6 sind anhand des Quellcodes nachgezeichnet und als Illustration gekennzeichnet.*
+
+![Hauptfenster – Illustration](docs/images/main-de.png)
+
+## Unterstützte Hardware
+
+- YPSDZ-0550 mit CH340, VID `1A86`, PID `7523`. Andere Modelle nicht bestätigt.
+- ESP32-S3 N16R8F DevKit: nativer USB-Host und geeignete VBUS-Versorgung erforderlich.
+- Waveshare ESP32-S3-POE-ETH-8DI-8DO: WLAN/W5500-Ethernet, RGB GPIO38. Der Entwickler meldet einen erfolgreichen Remote-Praxistest und korrekte RGB-Zustände mit 2.6. Keine umfassende Hardware- oder Sicherheitszertifizierung.
+
+[Tests](docs/TEST-STATUS.md) · [Build-Anleitung](docs/BUILD.md) · [Sicherheit](SECURITY.md)
+
+## ❤️ Freiwillige Unterstützung
+
+BatteryLab bleibt frei nutzbar, ohne Zeitlimit, Kapazitätslimit oder Lizenzzwang. Wenn dir die Software hilft, freue ich mich über eine freiwillige Unterstützung, einen GitHub-Stern, Fehlerberichte oder Testfeedback. Alle Funktionen bleiben kostenlos. [Unterstützungsmöglichkeiten](SUPPORT.md).
+
+Unabhängiges Projekt, keine Verbindung zu den Herstellern. MIT-Lizenz für den eigenen Code; Fremdkomponenten behalten ihre jeweiligen Lizenzen ([Hinweise](THIRD-PARTY-NOTICES.md)).
+
+
+
+## ESP32-Livediagnose ab 2.6.5
+
+Im Modus **ESP32-S3 · automatisch** einen ESP32 auswählen. Die Kopfzeile fragt seinen Status alle zwei Sekunden separat über UDP 5001 ab; nach fünf Sekunden ohne Antwort wird die alte Anzeige ungültig. Eine Steuerungsverbindung ist für die Abfrage nicht erforderlich. Die Werte sind unverbindliche Netzwerkdiagnose, keine Sicherheitsfreigabe. Bei geänderter IP erneut „Suchen“ wählen. „ESP32 Status“ zeigt alle Details; „ESP32 Neustart“ ist nur mit authentifizierter Steuerungsverbindung, frischem bestätigtem Stillstand und ohne laufenden Test oder CLEAR freigegeben. Der ESP32 prüft den Stillstand zusätzlich selbst. Nach dem Neustart erneut verbinden.
+
+- READY: bereit, Grün; CONNECTED: authentifizierter eigener Client, Grün; SYNC/RECOVERING/BUSY: Gelb; USB-WAIT/OFFLINE: Rot. Bei einem fremden Client erscheint BUSY.
+- HB: Alter des letzten empfangenen Heartbeats (Millisekunden im Detaildialog, Sekunden in der Kopfzeile). Ohne Sitzung kein Heartbeat.
+- Up: Laufzeit seit ESP32-Start; Abbr.: unerwartete authentifizierte Sitzungsabbrüche; USB: erfolgreich geschlossene USB-Handles zur Neuinitialisierung/bei Abziehen. Zähler sind flüchtig und beginnen nach einem Neustart bei null.
+- Nach mehr als 5 Sekunden ohne Heartbeat: STOPP-Versuch, Sitzung beenden; USB-Synchronisierung im 3-Sekunden-Abstand; nach 12 Sekunden ohne Freigabe CH340-Neuinitialisierung.
+- Einmaliger automatischer Neustart nach 60 Sekunden anhaltender USB-Störung, sofern seit dem Boot schon READY bestätigt wurde und ein USB-Handle aktuell vorhanden ist. Kurze Reopen-Lücken sind erlaubt. Ohne USB-Handle erfolgt kein Restart. Bei einem elektrisch ausgeschalteten Tester kann der CH340 trotzdem enumeriert sein; dann ist maximal ein solcher Recovery-Neustart bis zur erneuten READY-Freigabe möglich.
+- Separater ESP-IDF Task-Watchdog: 15 Sekunden, Neustart bei blockierter Hauptschleife. Ein dauerhafter Firmwarefehler kann wiederholt einen Task-Watchdog auslösen.
+- Keine automatische Wiederaufnahme eines Tests. Ein Neustart oder fehlende Kommunikation bestätigt keinen sicheren Stillstand. Unabhängige Hardware-Schutzabschaltung erforderlich.
+
+Für alle neuen Funktionen sowohl Windows-EXE aktualisieren als auch ESP32/Waveshare mit der integrierten Firmware neu flashen (Tester vorher sicher stoppen und trennen; OTG-Jumper beachten). Ältere Firmware liefert nur Basisstatus, ohne Detailwerte oder manuellen Neustart.
+
+## Netzwerksuche und manuelle ESP32-Verbindung (2.6.6)
+
+- **ESP32-S3 · automatisch** startet eine Hintergrundsuche über die aktiven IPv4-Netzwerkadapter. Die zuletzt erfolgreich authentifizierte IP wird zusätzlich direkt per UDP abgefragt.
+- Wenn keine UDP-Antwort kommt, bleibt das zuletzt verbundene Gerät als `UNVERIFIED` (nicht bestätigt) auswählbar. **Verbinden** versucht dann einmalig den authentifizierten TCP-Zugriff. Kein automatischer Teststart oder Sitzungsübernahme.
+- **ESP32-S3 · IP manuell** wählen, die aktuelle IPv4-Adresse (Port 5000 optional) und den zum Gerät gehörenden 64-stelligen Verbindungscode eingeben. Dieser Modus nutzt denselben HMAC-Watchdog-Handshake wie die automatische Verbindung. Der alte TCP-Monitor ist kein Ersatz dafür.
+- Nach erfolgreicher Verbindung werden Name/IP im Benutzerprofil gespeichert; der Code nur nach Zustimmung über Windows DPAPI. Ein neues Windows-Tablet hat einen eigenen Schlüsselspeicher. Den Code vom ursprünglichen Flash-PC übernehmen, nicht öffentlich teilen.
+- **Netzwerkdiagnose** links unten: Quell-IPs, Broadcast-Ziele, Sendeversuche und Antworten pro Adapter. Das Ergebnis wird zusätzlich als `MadPlayers Battery Lab Logs\YYYY\MM\DD\<Zeitstempel>_Netzwerkdiagnose.txt` gespeichert. `TX` ist kein Zustellnachweis; `RX` zählt eindeutige Geräteantworten je Adapter. Die Diagnose öffnet keine TCP-Steuersitzung. Adressen und Rechnerdaten vor Weitergabe anonymisieren.
+- Bei fehlender UDP-Statusantwort, aber aktiver TCP-Verbindung, zeigt die Kopfzeile den fehlenden UDP-Status gesondert an. Keine Sicherheitsfreigabe aus der UDP-Diagnose.
+- Wenn auch die direkte Verbindung scheitert: privates, vertrauenswürdiges Netzwerkprofil, Firewall-App-Freigabe für diese EXE, korrekte IP, VLAN-Routing und WLAN-Isolation prüfen. Port 5000/TCP muss erreichbar sein; UDP 5001 dient der Suche und Diagnose. Keine öffentliche Portfreigabe. Andere BatteryLab-Sitzung vorher beenden und Stillstand prüfen.
+
+Die eingebettete Firmware ist identisch zu 2.6.5. Wer diese bereits installiert hat, braucht für 2.6.6 nicht neu zu flashen.
+
+## 2.6.7 – Dialoge, RGB-Legende, CLEAR und WLAN
+
+- Anwendungsdialoge (Web-Interface, Firmware-Assistent, Zellprofil, Bestätigungen und Hinweise) verwenden das gewählte Dark-/Light-Design. Windows-Dateiauswahldialoge bleiben systemverwaltet.
+- RGB-Legende in der Kopfzeile: Gelb dauerhaft (Start/Sync/Netzwerk fehlt), Rot 1 Hz (Tester fehlt oder Fehler), Grün dauerhaft (bereit), Grün 2 Hz (authentifizierter Client verbunden, auch im Stillstand). Animation ist eine Erklärung, keine Messung der physischen LED.
+- Vor Zyklus/Nur laden/Nur entladen: Sicherheitsfreigabe, dann CLEAR & Start, Ohne CLEAR oder Abbrechen. CLEAR (08) wird real gesendet; archivierte Daten bleiben erhalten. Erst zwei frische Stillstandsrahmen mit Ah=Wh=0 erlauben den Start. Timeout nach 10 s, STOPP oder Verbindungsverlust verhindern den Start. Beim Web-Start wird die CLEAR-Auswahl mit der einmaligen lokalen Freigabe gespeichert.
+- Ruhepause kann lokal bei frischen Stillstandsdaten nach Bestätigung übersprungen werden.
+- WLAN-RSSI des ESP32 in dBm und vier Signalbalken, Aktualisierung ca. alle 2 s. LAN/PoE zeigt keinen RSSI, alte Firmware liefert „—“. Für RSSI muss die Firmware aktualisiert werden; alle übrigen Änderungen funktionieren mit Firmware 2.6.5.
+- Firmware-Watchdog und Ladegrenzen unverändert. Ein vollständiger ESP-IDF-Build und praktische Windows-/Hardwaretests stehen aus.
+
+## 2.6.9 – Vorzeitiges Ladeende
+
+Stoppt der YPSDZ in den ersten fünf Minuten der ersten Zyklus-Ladephase ohne bestätigten Endstrom, kann eine aktuelle Spannung nahe dem Ladeschluss (bis 20 mV darunter, beobachtete Spitzenspannung höchstens 20 mV darüber) zur manuellen Entscheidung führen. Auch wenn der volle Sollstrom bereits erreicht wurde, ist diese Rückfrage möglich. Nach STOPP und zwei frischen Stillstandsmeldungen wird lokal „Zyklus fortsetzen“ oder „Zyklus abbrechen“ angeboten. Kein automatischer Start während der Abfrage. Fortsetzen führt in die eingestellte Ruhepause und danach zur Entladung. Das Protokoll kennzeichnet die erste Phase als „Frühende bestätigt“, nicht als regulär abgeschlossene Vorladung. Die Spannung allein beweist keine volle Zelle. Ein identischer letzter aktiver Messrahmen mit geändertem Stoppstatus wird zunächst bis zu acht Sekunden auf Stillstand geprüft (STOPP sofort, zwei frische zeitlich getrennte Messrahmen mit höchstens 0,05 A). Nicht abklingender oder wieder ansteigender Strom, falscher Modus, fehlende Kommunikation oder unzulässige Spannung führen weiterhin zum Abbruch. Firmware unverändert.
+
+## 2.6.8 – Kompakte RGB-Legende und Freigabe
+
+Die animierte Kopfzeilenlegende trägt jetzt die Bezeichnung ESP-RGB-LED. Die Freigabe zeigt nur die Sollwerte der gewählten Betriebsart; beim Zyklus zusätzlich die Reihenfolge Laden, Entladen und Wiederaufladen sowie ggf. die Ruhepause. Das Phasenlimit bleibt als Sicherheitsgrenze aktiv. CLEAR-Abfrage, Steuerung und Firmware sind unverändert. Kein erneutes Flashen gegenüber 2.6.7 nötig.
+
+## 2.7.0 – Tagesarchiv und grafische Dialoge
+
+Messdateien, CLEAR- und Netzwerkdiagnosen, CSV-/PNG-Exporte und PDF-/JSON-Berichte liegen im automatisch angelegten Ordner `MadPlayers Battery Lab Logs/JJJJ/MM/TT` neben der EXE. Gleiches Datum = gleicher Ordner. Ein laufender Zyklus bleibt im Startordner; neue Exporte verwenden das heutige Datum. Zellprofile, Einstellungen und verschlüsselte Zugangsdaten bleiben im Benutzerprofil. Die Meldungen nutzen gezeichnete Symbole, farbige Schaltflächen und bei relevanten Daten Messwert-Kacheln und Balken. Windows-Systemdateiauswahl bleibt systemverwaltet. Auf sehr kleinen Bildschirmen können Kacheln zugunsten des vollständigen scrollbaren Textes entfallen. Kein Firmwareupdate erforderlich.
+
+## 2.7.3 – Ladeende-Prüfung und WLAN-Roaming
+
+- Eine bereits beendete erste Zyklus-Ladephase kann auch bei einer zuletzt gemessenen Spitze bis 30 mV oberhalb des Sollwerts zur manuellen Prüfung angeboten werden, sofern ein Nullstrom-Stopp mit Spannung innerhalb der bisherigen 20-mV-Prüfgrenze vorliegt. Es gelten weiterhin das 5-Minuten-Fenster und zeitnahe Messwerte. STOPP und zwei zeitlich getrennte Stillstandsmeldungen sind erforderlich. Keine Erhöhung der programmierten Ladespannung, keine automatische Fortsetzung, keine Anerkennung als reguläre Vollladung. Bei mehr als 20 mV Überschreitung weist der Dialog ausdrücklich auf die nötige Überprüfung von Tester, Zelle und Spannungsmessung hin.
+- WLAN-Roaming: maximal 3 s Toleranz für einen authentifizierten bestehenden ESP32-TCP-Kanal bei kurzzeitigem WLAN-Verlust und Rückkehr zur selben IP. Kein neuer Client, keine Befehlswiederholung und keine automatische Wiederaufnahme eines gestoppten Tests. Ein echter TCP-Fehler, andere IP/Schnittstelle oder Timeout führt weiterhin zur Sicherheitsabschaltung. Windows wiederholt ausschließlich einen fehlgeschlagenen Ein-Byte-Heartbeat (0 gesendete Bytes, Timeout), maximal 3 s; die Watchdogs bleiben bei 5 s Heartbeat und 8 s Messdaten. Neue Startbefehle während der ESP32-Wartephase werden verweigert; veraltete Daten werden nicht als aktueller Messwert angezeigt.
+- Firmware neu flashen, um auch den ESP32-seitigen Netzwerkwechsel zu tolerieren. Ein echter ESP-IDF-WLAN-Disconnect kann TCP-Sockets trotz Toleranz schließen; keine Garantie für unterbrechungsfreien AP-Wechsel. Tester-Stillstand und unabhängige Schutzabschaltung vor Tests prüfen.

@@ -1,0 +1,14 @@
+[Unit]
+Description=BatteryLab guarded USB serial bridge
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=pi
+SupplementaryGroups=dialout
+ExecStart=/usr/bin/python3 /home/pi/batterylab/bridge.py --device /dev/serial/by-id/DEIN_GERAET --allow 192.168.1.10 --port 5000
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+[Install]
+WantedBy=multi-user.target

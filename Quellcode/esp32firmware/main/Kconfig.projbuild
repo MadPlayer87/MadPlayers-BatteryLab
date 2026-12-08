@@ -1,0 +1,28 @@
+menu "BatteryLab Hardware, Netzwerk und Verbindungscode"
+    config BL_WAVESHARE
+        bool "Waveshare ESP32-S3-POE-ETH-8DI-8DO"
+        default n
+    config BL_NETWORK_MODE
+        int "Netzwerk: 0 WLAN, 1 LAN, 2 LAN bevorzugt + WLAN"
+        range 0 2
+        default 1 if BL_WAVESHARE
+        default 0
+    config BL_RGB_ORDER_RGB
+        bool "RGB anstatt GRB"
+        default y if BL_WAVESHARE
+        default n
+    config BL_WIFI_SSID
+        string "WLAN SSID (2,4 GHz)"
+        default ""
+    config BL_WIFI_PASSWORD
+        string "WLAN Passwort"
+        default ""
+    config BL_PAIR_CODE
+        string "Verbindungscode (64 Hexzeichen; 32 zufaellige Bytes)"
+        default ""
+    config BL_RGB_GPIO
+        int "Onboard RGB LED GPIO (48/38, -1 deaktiviert)"
+        range -1 48
+        default 38 if BL_WAVESHARE
+        default 48
+endmenu

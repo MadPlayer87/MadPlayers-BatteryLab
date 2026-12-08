@@ -1,0 +1,10 @@
+test_clear_active_rejected (test_bridge.Tests.test_clear_active_rejected) ... ok
+test_clear_idle (test_bridge.Tests.test_clear_idle) ... ok
+test_fragment_heartbeat (test_bridge.Tests.test_fragment_heartbeat) ... ok
+test_idle (test_bridge.Tests.test_idle) ... ok
+test_timeout (test_bridge.Tests.test_timeout) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.236s
+
+OK

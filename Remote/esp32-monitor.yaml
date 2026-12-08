@@ -1,0 +1,41 @@
+# Ziel: ESP32-S3 N16R8F (16 MB Flash; Board-Beschaltung prüfen).
+# ESPHome 2026.10+; template for ESP32-S3 with real USB host and powered VBUS.
+# Confirmed YPSDZ USB ID 1A86:7523 (CH340); no autonomous STOP.
+substitutions:
+  board_id: esp32-s3-devkitc-1
+  pc_ipv4: "192.168.1.10" # reservierte PC-IP
+  phone_ipv4: "192.168.1.11" # reservierte Android-IP
+esphome:
+  name: batterylab-usb-monitor
+  min_version: 2026.10.0
+esp32:
+  board: ${board_id}
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+logger:
+  hardware_uart: UART0
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 0s
+usb_host:
+usb_uart:
+  - type: ch340
+    vid: 0x1A86
+    pid: 0x7523
+    channels:
+      - id: yps_uart
+        baud_rate: 9600
+        data_bits: 8
+        parity: EVEN
+        stop_bits: 1
+        buffer_size: 1024
+uart_tcp:
+  - id: bridge_tcp
+    uart_id: yps_uart
+    role: server
+    port: 5000
+    allowed_ips:
+      - ${pc_ipv4}
+      - ${phone_ipv4}

@@ -1,0 +1,103 @@
+## 2.7.4 – Restart rediscovery
+
+**2.7.4 – Restart rediscovery:** After a manual ESP32 restart, Windows searches for the same device name for up to 60 seconds, including changed DHCP addresses. The previous address is unverified. Connect is disabled during rediscovery; no automatic test restart. Firmware reports READY only when the TCP listener is available, closes USB/server before manual reboot and logs bind failures. Reflash required for firmware changes; full ESP-IDF build and hardware test pending.
+
+## 2.7.3 – Ladeende-Prüfung und WLAN-Roaming
+
+- Eine bereits beendete erste Zyklus-Ladephase kann auch bei einer zuletzt gemessenen Spitze bis 30 mV oberhalb des Sollwerts zur manuellen Prüfung angeboten werden, sofern ein Nullstrom-Stopp mit Spannung innerhalb der bisherigen 20-mV-Prüfgrenze vorliegt. Es gelten weiterhin das 5-Minuten-Fenster und zeitnahe Messwerte. STOPP und zwei zeitlich getrennte Stillstandsmeldungen sind erforderlich. Keine Erhöhung der programmierten Ladespannung, keine automatische Fortsetzung, keine Anerkennung als reguläre Vollladung. Bei mehr als 20 mV Überschreitung weist der Dialog ausdrücklich auf die nötige Überprüfung von Tester, Zelle und Spannungsmessung hin.
+- WLAN-Roaming: maximal 3 s Toleranz für einen authentifizierten bestehenden ESP32-TCP-Kanal bei kurzzeitigem WLAN-Verlust und Rückkehr zur selben IP. Kein neuer Client, keine Befehlswiederholung und keine automatische Wiederaufnahme eines gestoppten Tests. Ein echter TCP-Fehler, andere IP/Schnittstelle oder Timeout führt weiterhin zur Sicherheitsabschaltung. Windows wiederholt ausschließlich einen fehlgeschlagenen Ein-Byte-Heartbeat (0 gesendete Bytes, Timeout), maximal 3 s; die Watchdogs bleiben bei 5 s Heartbeat und 8 s Messdaten. Neue Startbefehle während der ESP32-Wartephase werden verweigert; veraltete Daten werden nicht als aktueller Messwert angezeigt.
+- Firmware neu flashen, um auch den ESP32-seitigen Netzwerkwechsel zu tolerieren. Ein echter ESP-IDF-WLAN-Disconnect kann TCP-Sockets trotz Toleranz schließen; keine Garantie für unterbrechungsfreien AP-Wechsel. Tester-Stillstand und unabhängige Schutzabschaltung vor Tests prüfen.
+
+## 2.7.2 – Stop-status measurement echo
+
+- Recognize an exact copy of the preceding active measurement with a changed idle mode at a plausible endpoint. Send STOP immediately; do not infer zero current from the mode byte.
+- Route the initial-charge voltage cutoff into the existing operator review before the generic residual-current abort. Up to eight seconds for matching echo transitions, requiring two time-separated idle reports (at most 0.05 A). Non-increasing residual only; persistent current, renewed current after zero, active mode, lost data and unsafe voltage still abort.
+- Also handle a matching echo at an independently verified normal endpoint (e.g. discharge cutoff). Unconfirmed precharge is never counted as verified capacity-test preparation.
+- Regression tests use the recorded stop-frame pattern; firmware and setpoints unchanged.
+
+## 2.7.1 – Early charge stop review
+
+- Review initial charge stops near the voltage target even when the target current was reached.
+- Extend the review window to five minutes; require recent voltage evidence, retain the previous upper review margin, STOP and two fresh idle frames.
+- Update bilingual decision text. No automatic continuation, no changes to charge setpoints, firmware or protection limits.
+
+## 2.7.0
+
+- Dated portable measurement archive, created on startup and before new outputs. History includes previous dated folders and legacy primary reports.
+- Shared graphical confirmation and notification dialogs; actual data cards for early charge stop, start, CLEAR, ESP diagnostics and saved exports.
+- Firmware unchanged; battery thresholds and approval rules retained.
+
+# Changelog
+
+## 2.6.9 – Early charge stop review
+
+- Manual continue/abort dialog after an observed early voltage cutoff in the initial charge of a full cycle. STOP and two fresh idle reports required.
+- Continue enters the configured rest period; no automatic continuation while awaiting review. Early charge is recorded separately, never counted as verified full precharge.
+- German/English themed dialog, unchanged ESP32 firmware.
+
+## 2.6.8 – Compact RGB legend and mode-specific approval
+
+- Labelled and compact animated RGB legend.
+- Separate charge, discharge and cycle approval summaries in German and English, including local web approval.
+- Retain all safety limits, CLEAR selection and firmware from 2.6.7.
+
+## 2.6.7 – Themed dialogs, RGB legend, CLEAR and Wi-Fi
+
+- Application settings dialogs (web, firmware, cell profiles), confirmation and information dialogs follow the selected dark/light theme. Windows file pickers remain system-managed.
+- Animated header RGB legend reflects the actual firmware patterns: solid yellow (startup/sync/no network), red 1 Hz (missing tester or fault), solid green (ready), green 2 Hz (authenticated client connected, including idle). It is explanatory, not a physical LED sensor.
+- Before a cycle, charge or discharge: safety approval, then CLEAR & start, without CLEAR, or cancel. Command 08 is sent to the tester; previous measurements are archived. Two fresh idle frames with zero Ah and Wh are required before the start. A 10 s timeout, STOP or loss of connection prevents starting. For web starts the choice is stored with the single-use local approval.
+- Rest can be skipped locally after confirmation and fresh idle checks.
+- Actual ESP32 Wi-Fi RSSI in dBm and four signal bars, updated about every two seconds. LAN/PoE shows no RSSI; older firmware shows unavailable. Reflash only for RSSI; other changes work with firmware 2.6.5.
+- Watchdog and operating limits unchanged. Full ESP-IDF build and practical Windows/hardware validation remain outstanding.
+
+## 2.6.6 — Network discovery / Netzwerksuche
+
+- Source-bound IPv4 interface discovery in background, direct UDP query and cached endpoint fallback.
+- Manual authenticated ESP32 IP mode, read-only adapter diagnostics, separate indication of missing UDP status.
+- Remember last successfully authenticated device; no auto-start, no session takeover. Existing firmware and battery control unchanged.
+- DE: Bei bereits installierter Firmware 2.6.5 kein neues Flashen nötig.
+
+## 2.6.5 — ESP-IDF build fix / Compilerkorrektur
+
+- Fix misleading indentation in `discovery()` reported by ESP-IDF 5.5.6 (`-Werror=misleading-indentation`).
+- Define the Ethernet handle only for the Waveshare hardware profile.
+- No change to diagnostics, watchdog timing, charging logic or network protocol. Reflash required for 2.6.4 features.
+- DE: Compilerfehler behoben; vollständiger ESP-IDF-Build und Hardwaretest noch ausstehend.
+
+## 2.6.4 — Live ESP32 diagnostics and guarded restart
+
+- Background read-only UDP status, heartbeat age, uptime, session loss and USB reinitialization counters; detailed dialog and colored header.
+- Authenticated manual restart only in confirmed idle; no automatic reconnect or test restart.
+- One recovery reboot after 60 s of continued USB trouble after prior READY; no reboot on missing handle. Separate 15 s task watchdog.
+- Windows and firmware update required. Full ESP-IDF build and practical hardware test pending.
+
+## 2.6.3 — ESP32 reconnection / Wiederverbindung
+
+- Serialize the final guarded TCP disconnect with heartbeat writes; close the old session on DISCONNECT, EOF or timeout.
+- Preserve the idle-confirmation counter across USB synchronization retries; retry at 3 s intervals, attempt CH340 close/reopen after 12 s without readiness. Never accept a new test without fresh idle confirmation.
+- New discovery state RECOVERING and separate BUSY / USB-WAIT diagnostics in Windows. No automatic test restart. Reflash ESP32/Waveshare using 2.6.3.
+- DE: Verwaiste Verbindungen werden freigegeben; bei Bedarf USB-Verbindung automatisch neu initialisieren. STOPP bleibt aktiv, keine Übernahme eines anderen Clients.
+- Host tests and Windows cross-build passed. Complete ESP-IDF build and practical recovery test pending.
+
+## 2.6.2 — Endpoint transition fix / Phasenwechsel
+
+- At a plausible endpoint, send STOP if a residual current is reported with idle status; allow up to five seconds for two consecutive idle frames (≤ 0.05 A). No new phase until confirmation.
+- Charge endpoint tolerance: last active current at most 0.25 A above end current; voltage within 0.03 V below target; idle current must be consistent with endpoint. Residual reports bounded to end current + 0.25 A (never above charge setpoint); discharge residual bounded to 0.5 A (never above discharge setpoint).
+- Persistent or excessive residual, unexpected reactivation, missing data and voltage violations abort. CSV preserves reported current, including inactive-status reports. Residual samples are not integrated into phase capacity.
+- Firmware 2.6, CLEAR and support links unchanged.
+
+## 2.6.1 — Voluntary support / Freiwillige Unterstützung
+
+- Buy Me a Coffee link in desktop header, web interface, PDF footer, README and GitHub funding configuration.
+- No license limits, tracking, automatic external requests or firmware changes.
+
+## 2.6 — Initial public beta / Erste öffentliche Beta
+
+- Waveshare board profile, W5500 Ethernet/PoE and optional Wi-Fi fallback.
+- Selectable RGB/GRB order, GPIO38 default for Waveshare; GPIO48 for DevKit (depending on board revision).
+- Native ESP32-S3 bridge, automatic discovery, authenticated TCP and watchdog stop requests.
+- German and English interface, local Web interface with optional control and ETA.
+- Portable measurements, cell catalogue, capacity comparison, PDF reports, CSV/PNG export.
+- Cycle control, CLEAR in confirmed idle state, phase charts and mouse tooltips.
+
+Maintainer reports a successful Waveshare remote test and RGB state check. Broader independent hardware testing, signed public binaries and automated ESP-IDF firmware builds remain open.
