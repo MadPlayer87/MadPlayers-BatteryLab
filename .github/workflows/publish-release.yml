@@ -1,0 +1,100 @@
+name: Publish BatteryLab release
+on:
+  workflow_run:
+    workflows: [Host tests and Windows/Linux builds, Android companion and Linux AppImages]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: batterylab-publish-main
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository &&
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch'))
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Verify builds and publish all release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          sha="$SOURCE_SHA"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          main_sha() { gh api "repos/$GH_REPO/git/ref/heads/main" --jq '.object.sha'; }
+          if [[ "$(main_sha)" != "$sha" ]]; then echo 'Superseded commit; nothing published.'; exit 0; fi
+          get_run() {
+            gh api "repos/$GH_REPO/actions/workflows/$1/runs?head_sha=$sha&branch=main&status=success&per_page=100" \
+              --jq '.workflow_runs | map(select(.event == "push" or .event == "workflow_dispatch")) | first | .id // empty'
+          }
+          host="$(get_run build.yml)"
+          companion="$(get_run companion-appimage.yml)"
+          if [[ -z "$host" || -z "$companion" ]]; then
+            if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then echo 'Both builds must succeed first.' >&2; exit 1; fi
+            echo 'Waiting for the other build; its completion will trigger publication.'; exit 0
+          fi
+          raw() { gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/$1?ref=$sha"; }
+          version="$(raw Quellcode/support.go | sed -n 's/^const appVersion = "\(.*\)"$/\1/p')"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          raw Android/app/build.gradle | grep -Eq "^[[:space:]]*versionName[[:space:]]+['\"]${version//./\\.}['\"][[:space:]]*$"
+          tag="v$version"
+          releases="$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | [.tag_name, .draft, .prerelease] | @tsv')"
+          while IFS=$'\t' read -r existing draft pre; do
+            [[ -n "$existing" ]] || continue
+            if [[ "$existing" == "$tag" || "$existing" == "$version" ]]; then
+              if [[ "$draft" == true ]]; then echo "Existing draft $existing: inspect it before retrying." >&2; exit 1; fi
+              echo "Release $existing already published; no overwrite."; exit 0
+            fi
+            other="${existing#v}"
+            if [[ "$draft" == false && "$pre" == false && "$other" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              if [[ "$(printf '%s\n' "$version" "$other" | sort -V | tail -1)" == "$other" && "$other" != "$version" ]]; then
+                echo "Newer release $existing exists; refusing downgrade."; exit 0
+              fi
+            fi
+          done <<< "$releases"
+          refs="$(gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" --jq ".[] | select(.ref == \"refs/tags/$tag\") | .ref")"
+          if [[ -n "$refs" ]]; then
+            [[ "$(gh api "repos/$GH_REPO/commits/$tag" --jq '.sha')" == "$sha" ]] || { echo 'Tag points to another commit.' >&2; exit 1; }
+          fi
+          work="$(mktemp -d)"
+          trap 'rm -rf -- "$work"' EXIT
+          cd "$work"
+          gh run download "$host" --name BatteryLab-Windows-Linux --dir host
+          gh run download "$companion" --name BatteryLab-AppImages --dir appimages
+          gh run download "$companion" --name BatteryLab-Android-debug --dir android
+          (cd host && sha256sum --strict -c SHA256SUMS.txt)
+          (cd appimages && sha256sum --strict -c SHA256SUMS-AppImage.txt)
+          (cd android && sha256sum --strict -c SHA256SUMS-Android.txt)
+          mkdir release
+          cp "host/MadPlayers_BatteryLab_${version}.exe" host/BatteryLab-linux-amd64 host/BatteryLab-linux-arm64 release/
+          cp "appimages/MadPlayers_BatteryLab_${version}_linux_x86_64.AppImage" "appimages/MadPlayers_BatteryLab_${version}_linux_aarch64.AppImage" release/
+          cp "android/BatteryLab-Companion-${version}-debug.apk" release/
+          # Verify the exact six expected assets again against their original manifests.
+          (cd release; cat ../host/SHA256SUMS.txt ../appimages/SHA256SUMS-AppImage.txt ../android/SHA256SUMS-Android.txt > original-checksums; sha256sum --strict -c original-checksums; rm original-checksums; sha256sum * > SHA256SUMS.txt)
+          cp appimages/SHA256SUMS-AppImage.txt android/SHA256SUMS-Android.txt release/
+          cat > notes.md <<NOTES
+          ## BatteryLab $version — automated build
+          - Windows x64 (unsigned EXE), Linux x64 and ARM64, AppImages and Android companion (debug APK).
+          - Windows/Linux host tests, Java transport checks and all packaging jobs passed in CI.
+          - Hardware and smartphone validation is separate; CI does not certify safe battery operation.
+          - Android companion is read-only in 2.7.7. Use the documented pairing and fingerprint verification.
+          - SHA-256 files verify integrity, not publisher identity. Android debug signing may change between builds; an existing debug installation may require reinstalling.
+          - ESP32 firmware is not rebuilt by this workflow. See the repository's flash guide and changelog.
+          - Source commit: $sha
+          - Builds: https://github.com/$GH_REPO/actions/runs/$host and https://github.com/$GH_REPO/actions/runs/$companion
+          NOTES
+          if [[ "$(main_sha)" != "$sha" ]]; then echo 'Superseded before publishing.'; exit 0; fi
+          # gh creates a draft internally, uploads assets, then publishes. No existing release is overwritten.
+          gh release create "$tag" release/* --target "$sha" --title "MadPlayer's Battery Lab $version" --notes-file notes.md --latest
+          echo "Published $tag: https://github.com/$GH_REPO/releases/tag/$tag"
