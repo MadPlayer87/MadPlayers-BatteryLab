@@ -134,6 +134,7 @@ const (
 	idNetDiag    = 151
 	idESPAddress = 152
 	idSkipRest   = 153
+	idApp        = 154
 )
 
 var ctrl Controller
@@ -623,13 +624,14 @@ func initControls() {
 	button(idFolder, "Messordner öffnen", 18, 749, 262, 30)
 	button(idImport, "CSV öffnen", 18, 786, 127, 29)
 	button(idPNG, "PNG exportieren", 153, 786, 127, 29)
-	button(idDark, "Dark / Light", 480, 30, 130, 32)
-	button(idMobile, "Web-Interface", 620, 30, 145, 32)
-	button(idFlasher, "ESP32 Firmware", 775, 30, 150, 32)
+	button(idDark, "Dark / Light", 480, 30, 105, 32)
+	button(idMobile, "Web-Interface", 590, 30, 120, 32)
+	button(idFlasher, "ESP32 Firmware", 715, 30, 138, 32)
+	button(idApp, "App-Einstellungen", 858, 30, 138, 32)
 	button(idSupport, "Projekt unterstützen", 480, 65, 200, 24)
 	button(idESPDetails, "ESP32 Status", 690, 65, 136, 24)
 	button(idESPRestart, "ESP32 Neustart", 836, 65, 160, 24)
-	child(idLanguage, "COMBOBOX", "", 935, 30, 158, 150, 0x10000|0x200000|3|0x210)
+	child(idLanguage, "COMBOBOX", "", 1001, 30, 96, 150, 0x10000|0x200000|3|0x210)
 	comboAdd(idLanguage, "Deutsch")
 	comboAdd(idLanguage, "English")
 	comboSelect(idLanguage, int(boolnum(language() == "en")))
@@ -711,6 +713,8 @@ func command(id int) {
 		}
 	case idMobile:
 		showWeb()
+	case idApp:
+		showAppSettings()
 	case idGraph:
 		combined = !combined
 		saveGraphLayout()
@@ -937,6 +941,9 @@ func applyMainLanguage() {
 	if mobile.running() {
 		set(idMobile, "Web aktiv")
 	}
+	if companion.running() {
+		set(idApp, "App aktiv")
+	}
 	updatePhasePicker(fullView)
 	syncMode()
 	update()
@@ -948,7 +955,8 @@ func layout() {
 	if rw < 100 {
 		rw = 100
 	}
-	ccall(move, controls[idResult], 310, uintptr(h-143), uintptr(rw), 118, 1)
+	rh := resultPanelHeight(h)
+	ccall(move, controls[idResult], 310, uintptr(h-rh-25), uintptr(rw), uintptr(rh), 1)
 }
 
 var earlyDialogOpen bool
@@ -991,6 +999,11 @@ func update() {
 	}
 	updatePhasePicker(fullView)
 	current = ctrl.viewPhase(true, phaseSelected)
+	if len(current.Phases) == 0 && !current.Demo {
+		if p, err := plan(); err == nil {
+			current.GraphAxes = graphAxes(current.hoverPoints, p, nil, -1)
+		}
+	}
 	v := current
 	if combined {
 		set(idGraph, "4 Einzelgrafen")
@@ -1080,9 +1093,13 @@ func update() {
 	if len(v.Results) == 0 && !v.Running {
 		fmt.Fprintln(&b, display("Noch keine abgeschlossenen Phasen. Zyklus-Demo für eine Vorschau starten."))
 	}
-	s := strings.ReplaceAll(b.String(), "\n", "\r\n")
+	s := strings.ReplaceAll(strings.TrimRight(b.String(), "\n"), "\n", "\r\n")
 	if s != resultText {
 		set(idResult, s)
+		// EM_SETSEL: caret at end; EM_SCROLLCARET: reveal last line.
+		end := uintptr(len(syscall.StringToUTF16(s)) - 1)
+		ccall(sendmsg, controls[idResult], 0x00b1, end, end)
+		ccall(sendmsg, controls[idResult], 0x00b7, 0, 0)
 		resultText = s
 	}
 	ccall(invalidate, hwnd, 0, 0)
@@ -1183,6 +1200,12 @@ func chart(dc uintptr, x, y, w, h int, v View, idx int, xmax float64) {
 	}
 	if idx >= 2 {
 		lo = 0
+	} else if idx == 0 {
+		a := v.axes()
+		lo, hi = a.VMin, a.VMax
+	} else if idx == 1 {
+		a := v.axes()
+		lo, hi = a.SignedMin, a.SignedMax
 	}
 	if hi <= lo {
 		hi = lo + 1
@@ -1526,6 +1549,7 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 			return 0
 		}
 		mobile.close()
+		companion.close()
 		ctrl.disconnect()
 		ccall(up("DestroyWindow"), h)
 		return 0

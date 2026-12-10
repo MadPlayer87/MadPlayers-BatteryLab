@@ -39,7 +39,7 @@ func invalidateGraph(h uintptr, r rect) {
 	r.L = 310
 	r.T = screenGraphTop
 	r.R -= 12
-	r.B -= 153
+	r.B -= int32(resultPanelHeight(int(r.B)) + 35)
 	if r.R > r.L && r.B > r.T {
 		ccall(invalidate, h, uintptr(unsafe.Pointer(&r)), 0)
 	}

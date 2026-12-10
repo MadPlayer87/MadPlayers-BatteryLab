@@ -567,5 +567,7 @@
   "ESP32 wieder bereit – Verbinden auswählen": "ESP32 ready again – select Connect",
   "ESP32 Neustart: ": "ESP32 restart: ",
   "ESP32 TCP-Port 5000 nicht erreichbar": "ESP32 TCP port 5000 unreachable",
-  "IP-Adresse, Neustartstatus und Netzwerk prüfen.": "Check IP address, restart status and network."
+  "IP-Adresse, Neustartstatus und Netzwerk prüfen.": "Check IP address, restart status and network.",
+  "App-Einstellungen": "App settings",
+  "App aktiv": "App active"
 }

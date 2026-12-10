@@ -1,3 +1,17 @@
+# 2.7.7 – Android Companion and AppImage preparation
+
+- Separate opt-in read-only TLS companion server; certificate fingerprint and password, no direct ESP32 session or commands.
+- Native Android project, Windows/Linux App settings, prepared AppDirs and CI packaging.
+- Dated logs outside mounted AppImage, no change to firmware or cycle control.
+- Windows/Linux binaries built; Android APK and AppImage packaging still require external toolchain, hardware/UI validation pending.
+
+# 2.7.5 – Phase display and log scrolling
+
+- Phase-local Ah/Wh, zero on rest and initial idle connection; completed results preserved.
+- Passive monitoring integrates observed samples, not the cumulative device registers.
+- Windows and Linux log auto-scroll; adaptive Windows log height.
+- Windows x64, Linux x64 and ARM64; firmware unchanged.
+
 ## 2.7.4 – Restart rediscovery
 
 **2.7.4 – Restart rediscovery:** After a manual ESP32 restart, Windows searches for the same device name for up to 60 seconds, including changed DHCP addresses. The previous address is unverified. Connect is disabled during rediscovery; no automatic test restart. Firmware reports READY only when the TCP listener is available, closes USB/server before manual reboot and logs bind failures. Reflash required for firmware changes; full ESP-IDF build and hardware test pending.
@@ -101,3 +115,8 @@
 - Cycle control, CLEAR in confirmed idle state, phase charts and mouse tooltips.
 
 Maintainer reports a successful Waveshare remote test and RGB state check. Broader independent hardware testing, signed public binaries and automated ESP-IDF firmware builds remain open.
+
+## 2.7.6
+
+- Dynamic voltage and current chart axes based on the test plan; preserve voltage/current extrema when downsampling.
+- Windows, Linux, mobile web and PDF/PNG presentation updated; firmware and control limits unchanged.

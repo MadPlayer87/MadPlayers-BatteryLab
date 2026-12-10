@@ -29,3 +29,13 @@ Thumbs.db
 # Dated portable output
 MadPlayers Battery Lab Logs/
 *_Netzwerkdiagnose.txt
+
+# Android, AppImage and local build artifacts
+Android/.gradle/
+Android/local.properties
+Android/**/*.jks
+Android/**/*.keystore
+*.apk
+*.AppImage
+*.AppDir/
+dist/

@@ -1,4 +1,4 @@
-name: Host tests and Windows build
+name: Host tests and Windows/Linux builds
 on:
   push:
   pull_request:
@@ -9,8 +9,8 @@ jobs:
   test-build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
         with:
           go-version-file: Quellcode/go.mod
           cache: false
@@ -36,10 +36,18 @@ jobs:
           CGO_ENABLED: '0'
         run: |
           mkdir -p ../dist
-          go build -trimpath -ldflags='-s -w -H windowsgui' -o ../dist/MadPlayers_BatteryLab_2.7.4.exe .
+          go build -trimpath -ldflags='-s -w -H windowsgui' -o ../dist/MadPlayers_BatteryLab_2.7.7.exe .
           cd ../dist
-          sha256sum MadPlayers_BatteryLab_2.7.4.exe > SHA256SUMS.txt
+          sha256sum MadPlayers_BatteryLab_2.7.7.exe > SHA256SUMS.txt
+      - name: Build Linux x64 and ARM64
+        working-directory: Quellcode
+        run: |
+          for arch in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath -ldflags="-s -w" -o "../dist/BatteryLab-linux-$arch" .
+          done
+          cd ../dist
+          sha256sum MadPlayers_BatteryLab_2.7.7.exe BatteryLab-linux-* > SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: BatteryLab-windows-x64-unsigned
+          name: BatteryLab-Windows-Linux
           path: dist/

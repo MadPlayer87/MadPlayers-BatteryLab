@@ -10,6 +10,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -49,6 +50,8 @@ type Controller struct {
 	clearIdle            int
 	clearTrace           string
 	monitorAh, monitorWh float64
+	monitorPrev          *Sample
+	monitorMode          byte
 }
 
 func (c *Controller) send(b []byte) error {
@@ -112,7 +115,11 @@ func (c *Controller) connectWithCode(name string, mode int, code string) error {
 	var p transport
 	var err error
 	if mode == 0 {
-		p, err = openPort(strings.ToUpper(strings.TrimSpace(name)))
+		name = strings.TrimSpace(name)
+		if runtime.GOOS == "windows" {
+			name = strings.ToUpper(name)
+		}
+		p, err = openPort(name)
 	} else {
 		p, err = openTCPCode(name, mode == 1, code)
 	}
@@ -127,6 +134,7 @@ func (c *Controller) connectWithCode(name string, mode int, code string) error {
 	c.testCell = c.nextCell
 	c.monitor = nil
 	c.monitorAh, c.monitorWh = 0, 0
+	c.monitorPrev, c.monitorMode = nil, 0
 	c.monitorAt = time.Now()
 	c.path = ""
 	c.demo = false
@@ -274,6 +282,7 @@ func (c *Controller) startLocked(p Plan, mode string) error {
 	c.liveReset = false
 	c.monitor = nil
 	c.monitorAh, c.monitorWh = 0, 0
+	c.monitorPrev, c.monitorMode = nil, 0
 	c.monitorAt = time.Now()
 	c.note = ""
 	c.testCell = c.nextCell
@@ -415,6 +424,7 @@ func (c *Controller) clearLocked() {
 	c.testCell = c.nextCell
 	c.monitor = nil
 	c.monitorAh, c.monitorWh = 0, 0
+	c.monitorPrev, c.monitorMode = nil, 0
 	c.monitorAt = time.Now()
 	c.demo = false
 	c.path = ""
@@ -487,15 +497,35 @@ func (c *Controller) add(s Sample) {
 			c.liveReset = false
 		}
 		if c.e.Started.IsZero() && !c.liveReset {
-			// A tester may already have cleared its raw counters after STOP. Preserve the last monitored result until explicit CLEAR or a new operation.
-			if active(s.Mode) || s.Ah != 0 || s.Wh != 0 {
-				c.monitorAh, c.monitorWh = s.Ah, s.Wh
+			// Hardware counters may accumulate across multiple operations or wrap.
+			// Integrate only observed samples from the same active operation.
+			// An idle connection starts at zero; never import a previous device total.
+			if active(s.Mode) {
+				mode := s.Mode
+				if mode == 12 {
+					mode = 11
+				} // CC and CV belong to one charge phase.
+				if c.monitorMode != mode {
+					c.monitorAh, c.monitorWh = 0, 0
+					c.monitorPrev = nil
+				}
+				if prev := c.monitorPrev; prev != nil && prev.Product == s.Product {
+					dt := s.At.Sub(prev.At)
+					if dt > 0 && dt <= 8*time.Second {
+						h := dt.Hours()
+						c.monitorAh += (math.Abs(prev.A) + math.Abs(s.A)) * 0.5 * h
+						c.monitorWh += (math.Abs(prev.A)*prev.V + math.Abs(s.A)*s.V) * 0.5 * h
+					}
+				}
+				c.monitorMode, c.monitorPrev = mode, &s
+			} else {
+				c.monitorMode, c.monitorPrev = 0, nil
 			}
 			a := s.A
 			if s.Mode == 10 {
 				a = -a
 			}
-			c.monitor = append(c.monitor, Point{s.At.Sub(c.monitorAt).Seconds(), s.V, a, s.Ah, s.Wh, -1})
+			c.monitor = append(c.monitor, Point{s.At.Sub(c.monitorAt).Seconds(), s.V, a, c.monitorAh, c.monitorWh, -1})
 			if len(c.monitor) > 100000 {
 				c.monitor = c.monitor[1000:]
 			}
@@ -585,6 +615,7 @@ type View struct {
 	Index                                     int
 	RemoteMode                                int
 	GraphLabel                                string
+	GraphAxes                                 GraphAxes
 	RestSince                                 time.Time        `json:"-"`
 	EarlyStop                                 *EarlyChargeStop `json:"-"`
 	// Full-resolution, read-only snapshot for native mouse hit testing; not exported to LAN JSON.
@@ -632,6 +663,9 @@ func (c *Controller) viewPhase(graph bool, phase int) View {
 	}
 	if c.liveReset {
 		v.Ah, v.Wh = 0, 0
+	} else if c.e.Running && c.e.State == "Ruhepause" {
+		// The completed phase is retained in Results and historical charts.
+		v.Ah, v.Wh = 0, 0
 	} else if c.e.Started.IsZero() && !c.demo {
 		v.Ah, v.Wh = c.monitorAh, c.monitorWh
 	} else if v.Last != nil && len(v.Phases) == 0 {
@@ -650,7 +684,8 @@ func (c *Controller) viewPhase(graph bool, phase int) View {
 			p = c.monitor
 		}
 		v.hoverPoints, v.hoverOrigin, v.GraphLabel = graphSource(p, v.Phases, phase)
-		v.Points = sampleGraph(v.hoverPoints, v.hoverOrigin, 12000)
+		v.GraphAxes = graphAxes(v.hoverPoints, c.e.Plan, v.Phases, phase)
+		v.Points = sampleGraph(v.hoverPoints, v.hoverOrigin, 12000, true)
 
 	}
 	return v

@@ -14,8 +14,19 @@ type plotBounds struct{ left, top, right, bottom int }
 const phaseNavY = 252
 const screenGraphTop = 287
 
+// Reserve more log space on tall screens, while retaining graph space on tablets.
+func resultPanelHeight(h int) int {
+	if h >= 950 {
+		return 170
+	}
+	if h >= 820 {
+		return 145
+	}
+	return 118
+}
+
 func screenPanels(w, h int, combined bool) []graphPanel {
-	x, start, end := 310, screenGraphTop, h-153
+	x, start, end := 310, screenGraphTop, h-resultPanelHeight(h)-35
 	ww := w - x - 12
 	if combined {
 		return []graphPanel{{x, start, ww, end - start}}

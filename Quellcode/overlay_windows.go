@@ -14,14 +14,17 @@ func overlayChart(dc uintptr, x, y, w, h int, v View, xmax float64) {
 	if !valid {
 		return
 	}
-	volts, amps := overlayLimits(v.Points)
+	axes := v.axes()
+	volts, amps := axes.VMax, axes.AMax
 	currentColor := rgb(204, 40, 47)
 	if dark {
 		currentColor = rgb(255, 104, 112)
 	}
 	left, right, top, bottom := bounds.left, bounds.right, bounds.top, bounds.bottom
 	xp := func(t float64) int { return bounds.at(t, xmax) }
-	yp := func(z, max float64) int { return bottom - int(math.Max(0, math.Min(1, z/max))*float64(bottom-top)) }
+	yp := func(z, min, max float64) int {
+		return bottom - int(math.Max(0, math.Min(1, (z-min)/(max-min)))*float64(bottom-top))
+	}
 	txt(dc, x+12, y+7, "SPANNUNG (V)", font, green)
 	txt(dc, x+w-150, y+7, "STROM |A|", font, currentColor)
 	txt(dc, x+200, y+7, "Laden / Entladen / Pause: farbiger Hintergrund", fontSmall, muted)
@@ -62,7 +65,7 @@ func overlayChart(dc uintptr, x, y, w, h int, v View, xmax float64) {
 	}
 	for i := 0; i <= 5; i++ {
 		yy := bottom - (bottom-top)*i/5
-		txt(dc, x+8, yy-8, fmt.Sprintf("%.3g", volts*float64(i)/5), fontSmall, green)
+		txt(dc, x+8, yy-8, fmt.Sprintf("%.2f", axes.VMin+(volts-axes.VMin)*float64(i)/5), fontSmall, green)
 		txt(dc, right+8, yy-8, fmt.Sprintf("%.3g", amps*float64(i)/5), fontSmall, currentColor)
 		line(dc, left-4, yy, left, yy, green, 1)
 		line(dc, right, yy, right+4, yy, currentColor, 1)
@@ -88,11 +91,11 @@ func overlayChart(dc uintptr, x, y, w, h int, v View, xmax float64) {
 	for i, col := range []uintptr{green, currentColor} {
 		pts := make([]pt, 0, len(v.Points))
 		for _, p := range v.Points {
-			z, max := p.V, volts
+			z, min, max := p.V, axes.VMin, volts
 			if i == 1 {
-				z, max = overlayCurrent(p), amps
+				z, min, max = overlayCurrent(p), 0, amps
 			}
-			pts = append(pts, pt{int32(xp(p.T)), int32(yp(z, max))})
+			pts = append(pts, pt{int32(xp(p.T)), int32(yp(z, min, max))})
 		}
 		pen := ccall(makepen, 0, 2, col)
 		old := ccall(selectobj, dc, pen)

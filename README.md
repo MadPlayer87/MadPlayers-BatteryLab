@@ -4,7 +4,7 @@
 
 **Free, open-source battery testing software for the YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.4-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-stable-green)
+![Version](https://img.shields.io/badge/version-2.7.7-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
 
 [🇩🇪 Deutsch](README.de.md) · [User guide (EN)](docs/en/USER-GUIDE.md) · [Firmware / flashing (EN)](docs/en/FLASH.md) · [Troubleshooting](docs/en/TROUBLESHOOTING.md) · [Support the project](SUPPORT.md)
 
@@ -38,10 +38,17 @@ These screenshots come from an actual screen recording on 8 December 2026, showi
 
 [ESP32-S3 connection overview](docs/en/CONNECTION.md)
 
+## New in 2.7.7: Android companion and AppImage builds
+
+- **App settings** in the Windows and Linux headers: separate HTTPS service (TCP 8766), disabled by default, individual password and full SHA-256 certificate fingerprint.
+- Native Android app source (Android 8+): live readings, phase counters, ETA, dynamic chart and cycle results. The app connects to the PC, never directly to the ESP32. Read-only; no control commands. Closing the phone app or phone Wi-Fi roaming does not intentionally stop the PC test. A PC-to-ESP32 link loss still invokes the existing safety rules. [Android guide](Android/README.md).
+- Prepared Linux AppDirs for x86-64 and ARM64, official AppImage build script and CI. [AppImage guide](docs/APPIMAGE.md).
+- Windows and Linux binaries built. Actual APK and AppImages not built here because SDK/appimagetool are unavailable; GitHub Actions prepared but not run. Android device and Windows GUI validation outstanding. Firmware unchanged.
+
 ## Download and start
 
-1. Open **Releases** in this repository and download `MadPlayers_BatteryLab_2.7.4.exe` and `SHA256SUMS.txt`.
-2. Save the EXE to a writable folder such as `D:\BatteryLab`. Verify the SHA-256 hash against the release checksum (`Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.4.exe`). The supplied binary is **unsigned**; a hash is not a trusted digital signature.
+1. Open **Releases** in this repository and download `MadPlayers_BatteryLab_2.7.7.exe` and `SHA256SUMS.txt`.
+2. Save the EXE to a writable folder such as `D:\BatteryLab`. Verify the SHA-256 hash against the release checksum (`Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.7.exe`). The supplied binary is **unsigned**; a hash is not a trusted digital signature.
 3. Open BatteryLab. Try **Cycle demo** without connecting any battery first. Choose English or German in the header.
 4. For direct USB, choose **USB / COM** and the tester's CH340 COM port. Close the vendor software before connecting. For remote use, follow the [firmware guide](docs/en/FLASH.md).
 
@@ -146,3 +153,11 @@ At a plausible endpoint, an exact copy of the previous active measurement with a
 - Retrospective review of the initial cycle charge may include a recent measured peak up to 30 mV above target only after a zero-current stop with voltage within the previous 20 mV review limit. Immediate STOP and two time-separated idle confirmations remain required. Programmed cutoff and active protection are unchanged; manual approval is required, and this is not a verified full charge. Peaks over 20 mV above target trigger an explicit warning to check the tester, cell and voltage measurement.
 - Allow up to 3 s for a brief Wi-Fi link event in the same authenticated TCP session with the same IP. Only a zero-byte timed-out heartbeat may be retried on Windows for up to 3 s. A broken TCP socket, changed IP/interface or timeout still stops the test. No start commands during ESP32 roaming wait, no automatic restart or command replay. Existing 5 s heartbeat and 8 s telemetry watchdogs remain unchanged.
 - Reflash for the ESP32-side change. Actual ESP-IDF disconnect events can close TCP sockets; roaming is best-effort, not a guarantee of uninterrupted operation. Full firmware build and real access-point handover are not validated here.
+
+## 2.7.5 – Phase counters and cycle log
+
+Live Ah/Wh are phase-local; rest displays zero while completed results remain archived. Idle connections no longer import cumulative hardware counters. Manual monitoring integrates observed samples only and starts at zero for each new operation. No automatic CLEAR commands. The cycle log follows new text and is taller on larger windows. Windows x64 and Linux x64/ARM64: [Linux guide](docs/LINUX.md). Firmware remains 2.7.4. This update still requires hardware validation.
+
+## 2.7.6 – Dynamic chart axes
+
+Voltage axes follow the configured charge/discharge cutoffs and combined current axes start at zero and follow target current. Observed excursions expand the axes; separate current panels retain the sign. PDF, PNG and browser charts use the new scale. No changes to safety limits or firmware.

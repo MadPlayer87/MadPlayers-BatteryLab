@@ -4,7 +4,7 @@
 
 **Freie, quelloffene Software für den Batterietester YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.4-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Stabil-green)
+![Version](https://img.shields.io/badge/version-2.7.7-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
 
 [🇬🇧 English](README.md) · [Bedienungsanleitung](docs/de/BEDIENUNG.md) · [ESP32-Flash-Anleitung](docs/de/FLASH.md) · [Fehlerbehebung](docs/de/FEHLERBEHEBUNG.md) · [Projekt unterstützen](SUPPORT.md)
 
@@ -38,10 +38,17 @@ Die folgenden Aufnahmen stammen aus einer echten Bildschirmaufzeichnung vom 8. D
 
 [ESP32-S3 Anschlussübersicht](docs/de/ANSCHLUSS.md)
 
+## Neu in 2.7.7: Android Companion und AppImage-Build
+
+- **App-Einstellungen** in der Kopfzeile unter Windows und Linux: separater, standardmäßig deaktivierter HTTPS-Zugang (TCP 8766), eigenes Passwort und vollständiger SHA-256-Zertifikatfingerabdruck.
+- Native Android-App (Quellprojekt, Android 8+): Live-Messwerte, Phasenzähler, ETA, dynamisches Diagramm und Zyklusergebnisse. Die App verbindet sich mit der PC-Software, niemals direkt mit dem ESP32. Ausschließlich Anzeige, keine Steuerbefehle; Schließen der App bzw. WLAN-Wechsel am Handy beendet den PC-Test nicht absichtlich. Bei Verlust der PC-ESP32-Verbindung gelten die bisherigen Sicherheitsregeln. [Android-Anleitung](Android/README.md).
+- Linux AppDir-Pakete für x86-64 und ARM64, AppImage-Buildskript und CI. [AppImage-Anleitung](docs/APPIMAGE.md).
+- Windows- und Linux-Binaries kompiliert. Android-APK und echte AppImages sind mangels SDK/appimagetool noch nicht gebaut; GitHub Actions ist vorbereitet, nicht ausgeführt. Neue App-Funktionen noch nicht praktisch am Android-Gerät oder unter Windows geprüft. Firmware unverändert.
+
 ## Download und Schnellstart
 
-1. Unter **Releases** die Datei `MadPlayers_BatteryLab_2.7.4.exe` sowie `SHA256SUMS.txt` herunterladen.
-2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.4.exe` vergleichen. Die EXE ist **nicht signiert**; eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
+1. Unter **Releases** die Datei `MadPlayers_BatteryLab_2.7.7.exe` sowie `SHA256SUMS.txt` herunterladen.
+2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.7.exe` vergleichen. Die EXE ist **nicht signiert**; eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
 3. Programm öffnen und zuerst **Zyklus-Demo** ohne angeschlossene Zelle testen. Oben Deutsch oder Englisch auswählen.
 4. Für USB **USB / COM** und den CH340-Anschluss des Testers wählen. Originalsoftware vorher schließen. Für Netzwerkbetrieb die [Flash-Anleitung](docs/de/FLASH.md) beachten.
 
@@ -145,3 +152,11 @@ Messdateien, CLEAR- und Netzwerkdiagnosen, CSV-/PNG-Exporte und PDF-/JSON-Berich
 - Eine bereits beendete erste Zyklus-Ladephase kann auch bei einer zuletzt gemessenen Spitze bis 30 mV oberhalb des Sollwerts zur manuellen Prüfung angeboten werden, sofern ein Nullstrom-Stopp mit Spannung innerhalb der bisherigen 20-mV-Prüfgrenze vorliegt. Es gelten weiterhin das 5-Minuten-Fenster und zeitnahe Messwerte. STOPP und zwei zeitlich getrennte Stillstandsmeldungen sind erforderlich. Keine Erhöhung der programmierten Ladespannung, keine automatische Fortsetzung, keine Anerkennung als reguläre Vollladung. Bei mehr als 20 mV Überschreitung weist der Dialog ausdrücklich auf die nötige Überprüfung von Tester, Zelle und Spannungsmessung hin.
 - WLAN-Roaming: maximal 3 s Toleranz für einen authentifizierten bestehenden ESP32-TCP-Kanal bei kurzzeitigem WLAN-Verlust und Rückkehr zur selben IP. Kein neuer Client, keine Befehlswiederholung und keine automatische Wiederaufnahme eines gestoppten Tests. Ein echter TCP-Fehler, andere IP/Schnittstelle oder Timeout führt weiterhin zur Sicherheitsabschaltung. Windows wiederholt ausschließlich einen fehlgeschlagenen Ein-Byte-Heartbeat (0 gesendete Bytes, Timeout), maximal 3 s; die Watchdogs bleiben bei 5 s Heartbeat und 8 s Messdaten. Neue Startbefehle während der ESP32-Wartephase werden verweigert; veraltete Daten werden nicht als aktueller Messwert angezeigt.
 - Firmware neu flashen, um auch den ESP32-seitigen Netzwerkwechsel zu tolerieren. Ein echter ESP-IDF-WLAN-Disconnect kann TCP-Sockets trotz Toleranz schließen; keine Garantie für unterbrechungsfreien AP-Wechsel. Tester-Stillstand und unabhängige Schutzabschaltung vor Tests prüfen.
+
+## 2.7.5 – Phasenwerte und Zyklusprotokoll
+
+Ah und Wh werden pro Phase angezeigt; während einer Ruhepause sind die Live-Zähler null. Das letzte Phasenergebnis bleibt nach Abschluss erhalten. Bei neuer Verbindung im Stillstand werden keine kumulierten Hardwarezähler übernommen; manuelle Messungen integrieren nur beobachtete Messwerte und beginnen bei jeder neuen Operation bei null. Keine automatischen CLEAR-Befehle. Das Zyklusprotokoll folgt neuen Zeilen automatisch; auf großen Fenstern ist es höher. Windows x64 und Linux x64/ARM64: [Linux-Anleitung](docs/LINUX.md). Firmware unverändert (2.7.4). Neue Version noch nicht praktisch am Gerät geprüft.
+
+## 2.7.6 – Dynamische Diagrammachsen
+
+Die V/A-Ansicht orientiert die Spannungsachse an den programmierten Lade-/Entladegrenzen und die Stromachse (Betrag) an den Sollströmen. Messwerte außerhalb des Bereichs erweitern die Achsen; die Einzelstromkurve bleibt vorzeichenbehaftet. PDF, PNG und Browseransichten verwenden die neue Skalierung. Sicherheitsgrenzen und Firmware bleiben unverändert.

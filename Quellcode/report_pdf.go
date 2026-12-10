@@ -102,7 +102,7 @@ func pdfValue(v *float64) string {
 	}
 	return fmt.Sprintf("%.3f", *v)
 }
-func (p *pdfPage) plot(points []Point, x, y, w, h float64, title, left, right string, val func(Point) (float64, float64)) {
+func (p *pdfPage) plot(points []Point, x, y, w, h float64, title, left, right string, val func(Point) (float64, float64), axes ...GraphAxes) {
 	p.text(x, y+h+23, 12, true, title)
 	p.text(x+20, y+h+8, 9, false, left)
 	p.text(x+w-95, y+h+8, 9, false, right)
@@ -124,6 +124,10 @@ func (p *pdfPage) plot(points []Point, x, y, w, h float64, title, left, right st
 	}
 	lmax = nice(lmax)
 	rmax = nice(rmax)
+	lmin := 0.
+	if len(axes) > 0 {
+		lmin, lmax, rmax = axes[0].VMin, axes[0].VMax, axes[0].AMax
+	}
 	p.rect(x, y, w, h, "0.97 0.98 0.99")
 	for i := 0; i <= 5; i++ {
 		f := float64(i) / 5
@@ -131,7 +135,7 @@ func (p *pdfPage) plot(points []Point, x, y, w, h float64, title, left, right st
 		xx := x + w*f
 		p.line(x, yy, x+w, yy, "0.83 0.87 0.9", .4)
 		p.line(xx, y, xx, y+h, "0.83 0.87 0.9", .4)
-		p.text(x-31, yy-3, 8, false, fmt.Sprintf("%.3g", f*lmax))
+		p.text(x-31, yy-3, 8, false, fmt.Sprintf("%.3g", lmin+f*(lmax-lmin)))
 		p.text(x+w+5, yy-3, 8, false, fmt.Sprintf("%.3g", f*rmax))
 		unit, div := "min", 60.
 		if xmax >= 3600 {
@@ -142,20 +146,20 @@ func (p *pdfPage) plot(points []Point, x, y, w, h float64, title, left, right st
 			p.text(x+w/2-12, y-27, 8, false, tr("Zeit (")+unit+")")
 		}
 	}
-	data := sampleGraph(points, x0, 3500)
+	data := sampleGraph(points, x0, 3500, true)
 	for k, col := range []string{"0.04 0.47 0.29", "0.77 0.19 0.22"} {
 		p.cmd("%s RG 1.3 w", col)
 		for i, q := range data {
 			a, b := val(q)
-			v, m := a, lmax
+			v, mn, m := a, lmin, lmax
 			if k == 1 {
-				v, m = b, rmax
+				v, mn, m = b, 0, rmax
 			}
 			op := "l"
 			if i == 0 {
 				op = "m"
 			}
-			p.cmd("%.2f %.2f %s", x+w*q.T/xmax, y+h*math.Max(0, math.Min(1, v/m)), op)
+			p.cmd("%.2f %.2f %s", x+w*q.T/xmax, y+h*math.Max(0, math.Min(1, (v-mn)/(m-mn))), op)
 		}
 		p.cmd("S")
 	}
@@ -256,7 +260,7 @@ func reportPages(r CellReport) []*pdfPage {
 	p = head(r, tr("Gesamtverlauf | Spannung, Strom, Kapazität und Energie"))
 	pages = append(pages, p)
 	p.text(36, 754, 10, false, tr("Strom als Betrag; Phasenwerte für Ah und Wh beginnen je Phase neu."))
-	p.plot(r.Points, 70, 455, 455, 244, tr("Spannung und Strom"), tr("Volt (grün)"), tr("Ampere (rot)"), func(q Point) (float64, float64) { return q.V, math.Abs(q.A) })
+	p.plot(r.Points, 70, 455, 455, 244, tr("Spannung und Strom"), tr("Volt (grün)"), tr("Ampere (rot)"), func(q Point) (float64, float64) { return q.V, math.Abs(q.A) }, graphAxes(r.Points, r.Plan, r.Phases, -1))
 	p.plot(r.Points, 70, 105, 455, 244, tr("Kapazität und Energie"), tr("Ah (grün)"), tr("Wh (rot)"), func(q Point) (float64, float64) { return q.Ah, q.Wh })
 	// Group in one pass so long multi-cycle recordings don't scan all points for each page.
 	groups := make([][]Point, len(r.Phases))
@@ -283,7 +287,7 @@ func reportPages(r CellReport) []*pdfPage {
 				}
 			}
 		}
-		p.plot(groups[i], 70, 410, 455, 235, tr("Spannung und Strom"), tr("Volt (grün)"), tr("Ampere (rot)"), func(q Point) (float64, float64) { return q.V, math.Abs(q.A) })
+		p.plot(groups[i], 70, 410, 455, 235, tr("Spannung und Strom"), tr("Volt (grün)"), tr("Ampere (rot)"), func(q Point) (float64, float64) { return q.V, math.Abs(q.A) }, graphAxes(groups[i], r.Plan, r.Phases, i))
 		p.plot(groups[i], 70, 87, 455, 235, tr("Kapazität und Energie"), tr("Ah (grün)"), tr("Wh (rot)"), func(q Point) (float64, float64) { return q.Ah, q.Wh })
 	}
 	for i, p := range pages {

@@ -1,0 +1,64 @@
+package de.madplayer.batterylab;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.cert.CertificateException;
+import java.security.cert.X509Certificate;
+import java.util.Base64;
+import java.util.Locale;
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
+
+// Deliberately only private IPv4 addresses and the dedicated read-only port.
+// A full SHA-256 certificate pin is copied from the local BatteryLab window.
+final class PinnedClient {
+    static String host(String input) {
+        String s=input.trim();
+        if(s.startsWith("https://")) s=s.substring(8);
+        if(s.endsWith(":8766")) s=s.substring(0,s.length()-5);
+        if(!s.matches("[0-9]{1,3}(\\.[0-9]{1,3}){3}")) throw new IllegalArgumentException("Private IPv4 required (192.168.x.x)");
+        String[] parts=s.split("\\."); int[] n=new int[4];
+        for(int i=0;i<4;i++){n[i]=Integer.parseInt(parts[i]); if(n[i]>255)throw new IllegalArgumentException("IPv4 invalid");}
+        if(!(n[0]==10 || n[0]==172&&n[1]>=16&&n[1]<=31 || n[0]==192&&n[1]==168))throw new IllegalArgumentException("Private IPv4 required");
+        return n[0]+"."+n[1]+"."+n[2]+"."+n[3];
+    }
+    static String pin(String input) {
+        String s=input.trim().replaceFirst("(?i)^SHA-256:\\s*", "").replaceAll("[\\s:]", "").toLowerCase(Locale.ROOT);
+        if(!s.matches("[0-9a-f]{64}"))throw new IllegalArgumentException("Full SHA-256 fingerprint (64 hex characters) required");
+        return s;
+    }
+    static byte[] unhex(String s){byte[] b=new byte[s.length()/2];for(int i=0;i<b.length;i++)b[i]=(byte)Integer.parseInt(s.substring(i*2,i*2+2),16);return b;}
+    static void verify(X509Certificate certificate,byte[] expected)throws CertificateException{
+        try{certificate.checkValidity();byte[] got=MessageDigest.getInstance("SHA-256").digest(certificate.getEncoded());if(!MessageDigest.isEqual(got,expected))throw new CertificateException("BatteryLab certificate fingerprint mismatch");}
+        catch(CertificateException e){throw e;}catch(Exception e){throw new CertificateException(e);}
+    }
+    static String snapshot(String address,String fingerprint,String password,String language)throws Exception{
+        String ip=host(address);byte[] expected=unhex(pin(fingerprint));
+        if(password.getBytes(StandardCharsets.UTF_8).length<12)throw new IllegalArgumentException("Password at least 12 bytes");
+        X509TrustManager trust=new X509TrustManager(){
+            public X509Certificate[] getAcceptedIssuers(){return new X509Certificate[0];}
+            public void checkClientTrusted(X509Certificate[] chain,String auth)throws CertificateException{throw new CertificateException("Client certificates unsupported");}
+            public void checkServerTrusted(X509Certificate[] chain,String auth)throws CertificateException{if(chain==null||chain.length==0)throw new CertificateException("No server certificate");verify(chain[0],expected);}
+        };
+        SSLContext ssl=SSLContext.getInstance("TLS");ssl.init(null,new TrustManager[]{trust},null);
+        URL url=new URL("https://"+ip+":8766/api/app/v1/snapshot?lang="+("en".equals(language)?"en":"de"));
+        HttpsURLConnection c=(HttpsURLConnection)url.openConnection(java.net.Proxy.NO_PROXY);
+        c.setSSLSocketFactory(ssl.getSocketFactory());
+        // Identity is the out-of-band pinned certificate, rather than a mutable DHCP IP.
+        c.setHostnameVerifier((hostname,session)->{try{if(!ip.equals(hostname))return false;verify((X509Certificate)session.getPeerCertificates()[0],expected);return true;}catch(Exception e){return false;}});
+        c.setInstanceFollowRedirects(false);c.setConnectTimeout(3500);c.setReadTimeout(5500);c.setUseCaches(false);c.setRequestMethod("GET");
+        c.setRequestProperty("Authorization","Basic "+Base64.getEncoder().encodeToString(("battery:"+password).getBytes(StandardCharsets.UTF_8)));
+        c.setRequestProperty("Accept","application/json");
+        try{
+            int code=c.getResponseCode();if(code!=200)throw new java.io.IOException("HTTP "+code);
+            try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
+                byte[] buf=new byte[4096];int read;while((read=in.read(buf))!=-1){if(out.size()+read>2_000_000)throw new java.io.IOException("Snapshot too large");out.write(buf,0,read);}return new String(out.toByteArray(),StandardCharsets.UTF_8);
+            }
+        }finally{c.disconnect();}
+    }
+}

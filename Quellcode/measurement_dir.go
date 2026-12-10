@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"time"
 )
 
@@ -13,6 +14,14 @@ var measurementExecutable = os.Executable
 var measurementNow = time.Now
 
 func measurementBase() (string, error) {
+	if runtime.GOOS == "linux" {
+		if image := os.Getenv("APPIMAGE"); filepath.IsAbs(image) {
+			return filepath.Dir(image), nil
+		}
+		if dir := os.Getenv("BATTERYLAB_PORTABLE_DIR"); filepath.IsAbs(dir) {
+			return dir, nil
+		}
+	}
 	exe, err := measurementExecutable()
 	if err != nil {
 		return "", fmt.Errorf("EXE-Pfad konnte nicht ermittelt werden: %w", err)

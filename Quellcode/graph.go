@@ -29,7 +29,7 @@ func graphSource(points []Point, phases []Phase, phase int) ([]Point, float64, s
 }
 
 // Downsample only the drawing, not the mouse lookup. Rebase selected phases.
-func sampleGraph(points []Point, origin float64, limit int) []Point {
+func sampleGraph(points []Point, origin float64, limit int, preserve ...bool) []Point {
 	if len(points) == 0 {
 		return nil
 	}
@@ -37,9 +37,36 @@ func sampleGraph(points []Point, origin float64, limit int) []Point {
 	if limit > 1 && len(points) > limit {
 		step = (len(points) + limit - 1) / limit
 	}
+	keep := map[int]bool{}
+	if step > 1 && len(preserve) > 0 && preserve[0] {
+		// Keep local extrema of voltage and signed current, not just evenly spaced samples.
+		step *= 5
+		for i := 0; i < len(points); i += step {
+			j := i + step
+			if j > len(points) {
+				j = len(points)
+			}
+			vlo, vhi, alo, ahi := i, i, i, i
+			for k := i + 1; k < j; k++ {
+				if points[k].V < points[vlo].V {
+					vlo = k
+				}
+				if points[k].V > points[vhi].V {
+					vhi = k
+				}
+				if points[k].A < points[alo].A {
+					alo = k
+				}
+				if points[k].A > points[ahi].A {
+					ahi = k
+				}
+			}
+			keep[vlo], keep[vhi], keep[alo], keep[ahi] = true, true, true, true
+		}
+	}
 	out := make([]Point, 0, len(points)/step+1)
 	for i, p := range points {
-		if i%step == 0 || i == len(points)-1 || (i > 0 && p.Phase != points[i-1].Phase) || (i+1 < len(points) && p.Phase != points[i+1].Phase) {
+		if keep[i] || i%step == 0 || i == len(points)-1 || (i > 0 && p.Phase != points[i-1].Phase) || (i+1 < len(points) && p.Phase != points[i+1].Phase) {
 			p.T -= origin
 			out = append(out, p)
 		}

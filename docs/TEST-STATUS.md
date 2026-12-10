@@ -54,3 +54,15 @@ The host test suite was rerun on the prepared source tree: 81 Go tests (race det
 ## 2.7.4 – Maintainer validation, 2026-12-08
 
 The maintainer reports successful practical testing of this release. The attached recording documents a real 50 A discharge, chart tooltips, Wi-Fi RSSI and diagnostic dialogs. It does not independently verify every hardware variant or protective function. Historical test limitations above remain historical. The Windows executable is unsigned.
+
+## 2.7.5
+
+137 top-level Go tests (159 including subtests) with race detector passed. Five Python bridge tests and five C++ host test programs passed. Windows x64, Linux x64 and Linux ARM64 builds succeeded; Linux UI JavaScript syntax checked. New tests exercise cumulative idle counters, manual phase transitions (including CC/CV), and preservation of completed phase results during rest. Firmware implementation is unchanged; both firmware source trees match, including documentation. No physical tester or Windows GUI scroll test for 2.7.5, no new complete ESP-IDF build. Linux ARM64 not hardware-tested. Windows binary unsigned.
+
+## 2.7.6
+
+141 top-level Go tests passed with race detector. Windows x64, Linux x64 and Linux ARM64 builds succeeded; Linux and mobile browser JavaScript syntax checked. New tests cover nominal axes, other setpoints, excursions, phase selection and decimation extrema. Both firmware trees match and remain unchanged. Actual Windows/browser rendering and physical testing of this update are outstanding; Windows binary unsigned.
+
+## 2.7.7
+
+144 top-level Go tests passed with race detector. Five Python bridge tests and five C++ host test programs passed. Windows x64, Linux x64 and Linux ARM64 builds succeeded; JavaScript and YAML syntax checks passed. Pure Java endpoint/fingerprint tests and live pinned HTTPS integration against the extracted Linux AppDir passed, including wrong pin/password rejection, external log directory and disabling the companion without touching demo state. Both firmware source trees match and are unchanged from 2.7.6. No Android SDK/appimagetool available locally: no APK or Type-2 AppImage was built. CI workflow is prepared but not run; Android UI, physical tester, Windows UI and actual AppImage launch still need validation. Windows EXE unsigned.

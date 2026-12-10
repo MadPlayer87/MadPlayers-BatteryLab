@@ -154,7 +154,7 @@ func webHandler(c *Controller, cfg webConfig) http.Handler {
 			v.Path = ""
 			v.Name = ""
 			if len(v.Points) > 2000 {
-				v.Points, _ = graphPoints(v.Points, v.Phases, -1, 1800)
+				v.Points = sampleGraph(v.Points, 0, 1800, true)
 			}
 			if v.Last != nil {
 				s := *v.Last

@@ -11,3 +11,7 @@ Report suspected vulnerabilities privately through GitHub's **Report a vulnerabi
 - Release EXE is unsigned. SHA-256 checksums detect accidental modification only when obtained through a trusted channel. Do not disable Defender/SmartScreen globally.
 
 Deutsch: Sicherheitsprobleme bitte vertraulich melden. Keine Zugangsdaten, privaten Messprotokolle oder personalisierten Firmware-Dateien veröffentlichen. Das Web-Interface nicht per Router-Portfreigabe ins Internet stellen.
+
+## Android companion (2.7.7)
+
+Separate read-only HTTPS listener on TCP 8766, disabled by default. Full SHA-256 certificate pin copied from the local PC settings; private IPv4 only in Android; strong session-only password. No commands or ESP32 session. Keep the port in a trusted LAN/VPN, never forward to the public Internet. Keep `Companion-identity.pem` private and never publish passwords. The phone display is not a hardware safety device.

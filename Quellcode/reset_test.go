@@ -38,10 +38,17 @@ func testDir(t *testing.T) {
 	measurementExecutable = func() (string, error) { return filepath.Join(exeDir, "BatteryLab.exe"), nil }
 	t.Cleanup(func() { measurementExecutable = old })
 }
+func addObservedDischarge(c *Controller) {
+	a := rsample(10, 50)
+	a.At = time.Now().Add(-2 * time.Second)
+	c.add(a)
+	a.At = a.At.Add(2 * time.Second)
+	c.add(a)
+}
 func zeroSample() Sample { s := rsample(0, 0); s.Ah = 0; s.Wh = 0; return s }
 func TestStopRetainsMonitor(t *testing.T) {
 	c := testResetController()
-	c.add(rsample(10, 50))
+	addObservedDischarge(c)
 	if err := c.stop(); err != nil {
 		t.Fatal(err)
 	}
@@ -52,7 +59,7 @@ func TestStopRetainsMonitor(t *testing.T) {
 	c.add(rsample(0, 0))
 	c.add(rsample(0, 0))
 	v := c.view(true)
-	if v.LiveReset || v.Ah != 194.61 || v.Wh != 637.78 || v.Last.A != 0 || v.StopUnconfirmed || len(v.Points) == 0 {
+	if v.LiveReset || v.Ah != 50.0/1800 || v.Wh != 159.0/1800 || v.Last.A != 0 || v.StopUnconfirmed || len(v.Points) == 0 {
 		t.Fatal(v)
 	}
 	if err := c.stop(); err != nil || len(c.p.(*resetPort).sent) != 1 {
@@ -80,7 +87,7 @@ func TestCompletedCycleRetainsResult(t *testing.T) {
 func TestClearArchiveAndHardwareAck(t *testing.T) {
 	testDir(t)
 	c := testResetController()
-	c.add(rsample(10, 50))
+	addObservedDischarge(c)
 	c.add(rsample(0, 0))
 	if err := c.reset(); err != nil {
 		t.Fatal(err)
@@ -111,7 +118,7 @@ func TestClearArchiveAndHardwareAck(t *testing.T) {
 		t.Fatal(files)
 	}
 	b, err := os.ReadFile(files[0])
-	if err != nil || !strings.Contains(string(b), "194.610000") {
+	if err != nil || !strings.Contains(string(b), "0.027778") {
 		t.Fatal(err, string(b))
 	}
 	c.add(zeroSample())
@@ -128,12 +135,12 @@ func TestClearTimeout(t *testing.T) {
 	}
 	c.resetTimeout(c.resetAt.Add(16 * time.Second))
 	v := c.view(false)
-	if v.ResetPending || v.LiveReset || !v.HasPoints || v.Ah != 194.61 {
+	if v.ResetPending || v.LiveReset || !v.HasPoints || v.Ah != 0 {
 		t.Fatal(v)
 	}
 	c.add(zeroSample())
 	c.add(zeroSample())
-	if v := c.view(false); !v.HasPoints || v.Ah != 194.61 {
+	if v := c.view(false); !v.HasPoints || v.Ah != 0 {
 		t.Fatal("late clear")
 	}
 }
@@ -146,7 +153,7 @@ func TestClearSendFailure(t *testing.T) {
 		t.Fatal("expected error")
 	}
 	v := c.view(false)
-	if v.ResetPending || v.LiveReset || !v.HasPoints || v.Ah != 194.61 {
+	if v.ResetPending || v.LiveReset || !v.HasPoints || v.Ah != 0 {
 		t.Fatal(v)
 	}
 }
@@ -236,17 +243,17 @@ func TestVoltageUnknownBeforeActivation(t *testing.T) {
 func TestMonitorCountersRetainedOnHardwareZero(t *testing.T) {
 	testDir(t)
 	c := testResetController()
-	c.add(rsample(10, 50))
+	addObservedDischarge(c)
 	c.add(zeroSample())
 	c.add(zeroSample())
-	if v := c.view(false); v.Ah != 194.61 || v.Wh != 637.78 {
+	if v := c.view(false); v.Ah != 50.0/1800 || v.Wh != 159.0/1800 {
 		t.Fatal(v)
 	}
 	if err := c.reset(); err != nil {
 		t.Fatal(err)
 	}
 	c.add(zeroSample())
-	if v := c.view(false); v.Ah != 194.61 || !v.ResetPending {
+	if v := c.view(false); v.Ah != 50.0/1800 || !v.ResetPending {
 		t.Fatal(v)
 	}
 	c.add(zeroSample())

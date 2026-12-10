@@ -1,0 +1,64 @@
+name: Android companion and Linux AppImages
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  appimage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: Quellcode/go.mod
+          cache: false
+      - name: Host tests
+        working-directory: Quellcode
+        run: go test -race ./...
+      - name: Build type-2 AppImages
+        shell: bash
+        run: |
+          tool="$RUNNER_TEMP/appimagetool-x86_64.AppImage"
+          curl --fail --location --retry 3 -o "$tool" https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
+          chmod +x "$tool"
+          APPIMAGETOOL="$tool" bash Build-AppImage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BatteryLab-AppImages
+          path: |
+            dist/*.AppImage
+            dist/SHA256SUMS-AppImage.txt
+          if-no-files-found: error
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
+      - name: Install Android SDK 35
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Run pure Java transport checks
+        run: |
+          mkdir -p "$RUNNER_TEMP/client-tests"
+          javac -d "$RUNNER_TEMP/client-tests" Android/app/src/main/java/de/madplayer/batterylab/PinnedClient.java Android/tests/PinnedClientTest.java
+          java -cp "$RUNNER_TEMP/client-tests" de.madplayer.batterylab.PinnedClientTest
+      - name: Build test APK
+        run: bash Android/Build-APK.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BatteryLab-Android-debug
+          path: |
+            dist/*-debug.apk
+            dist/SHA256SUMS-Android.txt
+          if-no-files-found: error
