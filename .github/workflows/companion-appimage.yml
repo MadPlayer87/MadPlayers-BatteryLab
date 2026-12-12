@@ -53,14 +53,43 @@ jobs:
       - name: Run pure Java transport checks
         run: |
           mkdir -p "$RUNNER_TEMP/client-tests"
-          javac -d "$RUNNER_TEMP/client-tests" Android/app/src/main/java/de/madplayer/batterylab/PinnedClient.java Android/tests/PinnedClientTest.java
+          javac -d "$RUNNER_TEMP/client-tests" Android/app/src/main/java/de/madplayer/batterylab/PinnedClient.java Android/tests/PinnedClientTest.java Android/app/src/main/java/de/madplayer/batterylab/PlanPresets.java Android/tests/PlanPresetsTest.java
           java -cp "$RUNNER_TEMP/client-tests" de.madplayer.batterylab.PinnedClientTest
+          java -cp "$RUNNER_TEMP/client-tests" de.madplayer.batterylab.PlanPresetsTest
       - name: Build test APK
-        run: bash Android/Build-APK.sh
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main' || github.repository != 'MadPlayer87/MadPlayers-BatteryLab'
+        run: bash Android/Build-APK.sh debug
+      - name: Build signed public APK
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'MadPlayer87/MadPlayers-BatteryLab'
+        shell: bash
+        env:
+          BL_ANDROID_KEYSTORE_B64: ${{ secrets.BL_ANDROID_KEYSTORE_B64 }}
+          BL_ANDROID_KEY_PASSWORD: ${{ secrets.BL_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export BL_ANDROID_KEYSTORE="$RUNNER_TEMP/batterylab-release.p12"
+          trap 'rm -f -- "$BL_ANDROID_KEYSTORE"' EXIT
+          [[ -n "$BL_ANDROID_KEYSTORE_B64" && -n "$BL_ANDROID_KEY_PASSWORD" ]] || { echo 'Configure permanent Android signing secrets with the Windows publisher first.' >&2; exit 1; }
+          printf '%s' "$BL_ANDROID_KEYSTORE_B64" | base64 --decode > "$BL_ANDROID_KEYSTORE"
+          unset BL_ANDROID_KEYSTORE_B64
+          bash Android/Build-APK.sh release
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?}}"
+          "$sdk/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/*-release.apk > dist/Android-signing-certificate.txt
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main' || github.repository != 'MadPlayer87/MadPlayers-BatteryLab'
         with:
           name: BatteryLab-Android-debug
           path: |
             dist/*-debug.apk
             dist/SHA256SUMS-Android.txt
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'MadPlayer87/MadPlayers-BatteryLab'
+        with:
+          name: BatteryLab-Android-release
+          path: |
+            dist/*-release.apk
+            dist/SHA256SUMS-Android.txt
+            dist/Android-signing-certificate.txt
           if-no-files-found: error

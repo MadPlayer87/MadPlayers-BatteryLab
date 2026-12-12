@@ -4,5 +4,8 @@ public class PinnedClientTest { public static void main(String[] args) throws Ex
  for(String s:new String[]{"https://example.com","8.8.8.8","192.168.1.256","192.168.1.1:5000","192.168.1.1/path","172.32.0.1"}){try{PinnedClient.host(s);throw new AssertionError(s);}catch(IllegalArgumentException expected){}}
  String p="ab".repeat(32);if(!PinnedClient.pin("SHA-256: "+p).equals(p))throw new AssertionError();
  try{PinnedClient.pin("abcd");throw new AssertionError();}catch(IllegalArgumentException expected){}
- System.out.println("Endpoint and fingerprint validation: PASS");
+ PinnedClient.validateLogin("MadPlayer","MeinTestPasswort-123");
+ for(String u:new String[]{"","space name","x:y","ä"}){try{PinnedClient.validateLogin(u,"valid-password-123");throw new AssertionError(u);}catch(IllegalArgumentException expected){}}
+ for(String pw:new String[]{"short","test-password\n123","x".repeat(129)}){try{PinnedClient.validateLogin("battery",pw);throw new AssertionError();}catch(IllegalArgumentException expected){}}
+ System.out.println("Endpoint, fingerprint and login validation: PASS");
  }}

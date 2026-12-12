@@ -6,8 +6,25 @@ android {
         applicationId 'de.madplayer.batterylab.companion'
         minSdk 26
         targetSdk 35
-        versionCode 20707
-        versionName '2.7.7'
+        versionCode 20709
+        versionName '2.7.9'
+    }
+    signingConfigs {
+        release {
+            if (System.getenv('BL_ANDROID_KEYSTORE')) {
+                storeFile file(System.getenv('BL_ANDROID_KEYSTORE'))
+                storePassword System.getenv('BL_ANDROID_KEY_PASSWORD')
+                keyAlias 'batterylab'
+                keyPassword System.getenv('BL_ANDROID_KEY_PASSWORD')
+                storeType 'PKCS12'
+            }
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

@@ -72,24 +72,38 @@ jobs:
           cd "$work"
           gh run download "$host" --name BatteryLab-Windows-Linux --dir host
           gh run download "$companion" --name BatteryLab-AppImages --dir appimages
-          gh run download "$companion" --name BatteryLab-Android-debug --dir android
+          gh run download "$companion" --name BatteryLab-Android-release --dir android
           (cd host && sha256sum --strict -c SHA256SUMS.txt)
           (cd appimages && sha256sum --strict -c SHA256SUMS-AppImage.txt)
           (cd android && sha256sum --strict -c SHA256SUMS-Android.txt)
           mkdir release
           cp "host/MadPlayers_BatteryLab_${version}.exe" host/BatteryLab-linux-amd64 host/BatteryLab-linux-arm64 release/
           cp "appimages/MadPlayers_BatteryLab_${version}_linux_x86_64.AppImage" "appimages/MadPlayers_BatteryLab_${version}_linux_aarch64.AppImage" release/
-          cp "android/BatteryLab-Companion-${version}-debug.apk" release/
-          # Verify the exact six expected assets again against their original manifests.
-          (cd release; cat ../host/SHA256SUMS.txt ../appimages/SHA256SUMS-AppImage.txt ../android/SHA256SUMS-Android.txt > original-checksums; sha256sum --strict -c original-checksums; rm original-checksums; sha256sum * > SHA256SUMS.txt)
-          cp appimages/SHA256SUMS-AppImage.txt android/SHA256SUMS-Android.txt release/
+          cp "android/BatteryLab-Companion-${version}-release.apk" release/
+          # The first permanent signing key is trusted on initial release. Subsequent releases
+          # must match the certificate of the most recent signed public release.
+          cert_digest() { sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$1"; }
+          new_cert="$(cert_digest android/Android-signing-certificate.txt)"
+          [[ "$new_cert" =~ ^[0-9a-fA-F]{64}$ ]] || { echo 'Missing signing certificate digest.' >&2; exit 1; }
+          previous="$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.draft == false and .prerelease == false and any(.assets[]; .name == "Android-signing-certificate.txt")) | .tag_name' | sort -V | tail -1)"
+          if [[ -n "$previous" ]]; then
+            mkdir previous
+            gh release download "$previous" --pattern Android-signing-certificate.txt --dir previous
+            old_cert="$(cert_digest previous/Android-signing-certificate.txt)"
+            [[ "$old_cert" == "$new_cert" ]] || { echo 'Android signing key changed. Refusing incompatible release.' >&2; exit 1; }
+          fi
+          # Verify the six expected binaries again against their original manifests.
+          (cd release; cat ../host/SHA256SUMS.txt ../appimages/SHA256SUMS-AppImage.txt ../android/SHA256SUMS-Android.txt > original-checksums; sha256sum --strict -c original-checksums; rm original-checksums)
+          cp appimages/SHA256SUMS-AppImage.txt android/SHA256SUMS-Android.txt android/Android-signing-certificate.txt release/
+          (cd release; sha256sum * > SHA256SUMS.txt)
           cat > notes.md <<NOTES
           ## BatteryLab $version — automated build
-          - Windows x64 (unsigned EXE), Linux x64 and ARM64, AppImages and Android companion (debug APK).
+          - Windows x64 (unsigned EXE), Linux x64 and ARM64, AppImages and Android companion (signed release APK).
           - Windows/Linux host tests, Java transport checks and all packaging jobs passed in CI.
           - Hardware and smartphone validation is separate; CI does not certify safe battery operation.
-          - Android companion is read-only in 2.7.7. Use the documented pairing and fingerprint verification.
-          - SHA-256 files verify integrity, not publisher identity. Android debug signing may change between builds; an existing debug installation may require reinstalling.
+          - Android includes prefilled and selectable LiFePO4 single-cell test values. Verify cell specifications before starting.
+          - Android remote control is opt-in at the PC. Use the documented pairing, fingerprint verification, supervision and independent hardware protection.
+          - SHA-256 files verify integrity, not publisher identity. Android release APK uses the permanent publisher signing key. Existing debug installations may require one final reinstall; keep the signing key for future updates.
           - ESP32 firmware is not rebuilt by this workflow. See the repository's flash guide and changelog.
           - Source commit: $sha
           - Builds: https://github.com/$GH_REPO/actions/runs/$host and https://github.com/$GH_REPO/actions/runs/$companion

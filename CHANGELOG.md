@@ -1,3 +1,15 @@
+# 2.7.9 – Android presets and signed release
+
+- Complete LiFePO4 single-cell defaults for all three start dialogs; valid previous plans reused. Selectable and editable fields. Standard 50 A / 5 A termination and gentle 5 A / 0.5 A termination templates.
+- Permanent Android release signing with maintainer-owned key; debug/test builds remain separate. Existing debug APK may require one final uninstall.
+- Automatic public release includes the signed APK and certificate information. Firmware and physical control safety checks unchanged. Maintainer reports successful 2.7.8 remote control; 2.7.9 on-device validation pending.
+
+# 2.7.8 – Android remote control (test version)
+
+- Dedicated TLS companion API with optional PC-local authorization bound to the current tester connection. Start cycle/charge/discharge with explicit plan and confirmation, STOP, CLEAR, skip rest. Controller safety checks unchanged; no automatic retry, no raw commands, firmware or remote early-stop override.
+- Custom username/password, masked/revealable. Optional encrypted Windows DPAPI and Android Keystore credential storage; Linux session memory only. Reauthorization after tester reconnection.
+- Single-use state-bound command tickets; authentication, stale-data, replay, CLEAR/start and connection-change tests. Android UI/device and actual battery operation still require validation. ESP32 firmware unchanged.
+
 # 2.7.7 – Android Companion and AppImage preparation
 
 - Separate opt-in read-only TLS companion server; certificate fingerprint and password, no direct ESP32 session or commands.

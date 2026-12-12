@@ -4,7 +4,7 @@
 
 **Freie, quelloffene Software für den Batterietester YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.7-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
+![Version](https://img.shields.io/badge/version-2.7.9-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
 
 [🇬🇧 English](README.md) · [Bedienungsanleitung](docs/de/BEDIENUNG.md) · [ESP32-Flash-Anleitung](docs/de/FLASH.md) · [Fehlerbehebung](docs/de/FEHLERBEHEBUNG.md) · [Projekt unterstützen](SUPPORT.md)
 
@@ -38,17 +38,19 @@ Die folgenden Aufnahmen stammen aus einer echten Bildschirmaufzeichnung vom 8. D
 
 [ESP32-S3 Anschlussübersicht](docs/de/ANSCHLUSS.md)
 
-## Neu in 2.7.7: Android Companion und AppImage-Build
+## Neu in 2.7.9: Android-Fernsteuerung und Vorlagen
 
-- **App-Einstellungen** in der Kopfzeile unter Windows und Linux: separater, standardmäßig deaktivierter HTTPS-Zugang (TCP 8766), eigenes Passwort und vollständiger SHA-256-Zertifikatfingerabdruck.
-- Native Android-App (Quellprojekt, Android 8+): Live-Messwerte, Phasenzähler, ETA, dynamisches Diagramm und Zyklusergebnisse. Die App verbindet sich mit der PC-Software, niemals direkt mit dem ESP32. Ausschließlich Anzeige, keine Steuerbefehle; Schließen der App bzw. WLAN-Wechsel am Handy beendet den PC-Test nicht absichtlich. Bei Verlust der PC-ESP32-Verbindung gelten die bisherigen Sicherheitsregeln. [Android-Anleitung](Android/README.md).
-- Linux AppDir-Pakete für x86-64 und ARM64, AppImage-Buildskript und CI. [AppImage-Anleitung](docs/APPIMAGE.md).
-- Windows- und Linux-Binaries kompiliert. Android-APK und echte AppImages sind mangels SDK/appimagetool noch nicht gebaut; GitHub Actions ist vorbereitet, nicht ausgeführt. Neue App-Funktionen noch nicht praktisch am Android-Gerät oder unter Windows geprüft. Firmware unverändert.
+- Native Android-App (Android 8+) mit fest geprüftem HTTPS-Zertifikat (TCP 8766). Live-Messwerte, Leistung, Phasen-Ah/Wh, ETA, Diagramm und Zyklusergebnisse. Verbindung zum PC, nicht direkt zum ESP32.
+- Am PC ausdrücklich freigebbare Steuerung des verbundenen Testers: Zyklus, Laden, Entladen, Testparameter, CLEAR vor Start, STOPP und Ruhepause überspringen. Sicherheitsprüfungen und CLEAR-Bestätigung bleiben erhalten. Firmware, Verbindungswechsel und Fortsetzung nach einem ungewöhnlichen Frühstopp bleiben lokal. Bei neuer Tester-Verbindung muss erneut freigegeben werden. Keine automatische Befehlswiederholung.
+- Benutzername und Passwort frei wählbar (12–128 UTF-8-Bytes), Passwort ein- und ausblendbar. Optional verschlüsselt speichern unter Windows (DPAPI) und Android (Android Keystore); Linux merkt das Passwort nur im laufenden Prozess. App-Zugang nach PC-Neustart standardmäßig aus.
+- LiFePO₄-Einzelzellen-Vorlagen: 3,65 V Ladeschluss, 2,50 V Entladeschluss, 50 A Laden/Entladen und 5 A Endstrom. Schonende Vorlage: 5 A und 0,5 A Endstrom. Alle Werte auswählbar und editierbar; gültige letzte Pläne werden übernommen. 50 A sind nicht für jede Zelle geeignet.
+- Öffentliche APK mit dauerhaftem Herausgeberschlüssel. Bei bisherigen Debug-APKs kann eine letzte Deinstallation nötig sein; spätere Updates mit gleichem Schlüssel und steigender versionCode behalten App-Daten.
+- Linux AppImages für x86-64 und ARM64. Der Entwickler berichtet, dass die Fernsteuerung von 2.7.8 bei ihm funktionierte; Vorlagen und signierte Updates von 2.7.9 müssen noch auf einem Gerät geprüft werden. Firmware unverändert. [Android-Anleitung](Android/README.md) · [AppImage-Anleitung](docs/APPIMAGE.md).
 
 ## Download und Schnellstart
 
-1. Unter **Releases** die Datei `MadPlayers_BatteryLab_2.7.7.exe` sowie `SHA256SUMS.txt` herunterladen.
-2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.7.exe` vergleichen. Die EXE ist **nicht signiert**; eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
+1. Unter **Releases** die Datei `MadPlayers_BatteryLab_2.7.9.exe` sowie `SHA256SUMS.txt` herunterladen.
+2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.9.exe` vergleichen. Die EXE ist **nicht signiert**; eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
 3. Programm öffnen und zuerst **Zyklus-Demo** ohne angeschlossene Zelle testen. Oben Deutsch oder Englisch auswählen.
 4. Für USB **USB / COM** und den CH340-Anschluss des Testers wählen. Originalsoftware vorher schließen. Für Netzwerkbetrieb die [Flash-Anleitung](docs/de/FLASH.md) beachten.
 
