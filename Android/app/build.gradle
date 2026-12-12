@@ -6,8 +6,8 @@ android {
         applicationId 'de.madplayer.batterylab.companion'
         minSdk 26
         targetSdk 35
-        versionCode 20711
-        versionName '2.7.11'
+        versionCode 20712
+        versionName '2.7.12'
     }
     signingConfigs {
         release {

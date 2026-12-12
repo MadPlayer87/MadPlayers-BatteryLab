@@ -1328,6 +1328,9 @@ func draw(dc uintptr, w, h int) {
 		}
 		fill(dc, 480, 12, 9, 9, col)
 		line := ds.shortText(v.Connected, now)
+		if ds.fresh(now) && ds.Detailed {
+			line = strings.SplitN(line, " | ", 2)[0]
+		}
 		if !ds.fresh(now) && v.Connected && v.Name == d.Address {
 			col = rgb(255, 203, 85)
 			line = "ESP32 · " + tr("UDP-Status fehlt") + " | TCP LIVE"
@@ -1339,12 +1342,7 @@ func draw(dc uintptr, w, h int) {
 		if v.Running {
 			line += " | " + tr("TEST LÄUFT")
 		}
-		if w < 1580 && ds.fresh(now) {
-			line = "ESP32 · " + ds.State + " · " + ds.Link
-			if !v.Connected && (ds.State == "CONNECTED" || ds.State == "SYNC") {
-				line = "ESP32 · BUSY · " + ds.Link
-			}
-		}
+
 		if restartPending() {
 			col = rgb(255, 203, 85)
 			line = "ESP32 · " + tr("NEUSTART / SUCHE") + fmt.Sprintf(" %ds", int(now.Sub(restartStarted).Seconds()))
@@ -1352,6 +1350,11 @@ func draw(dc uintptr, w, h int) {
 		}
 		txtRaw(dc, 496, 8, short(line, int(math.Max(8, float64(w-ledLegendWidth-496)/7))), fontSmall, col)
 		drawWifi(dc, w, ds, now)
+		if restartPending() {
+			ds = espStatus{}
+		}
+		// Separate diagnostic strip: never suppress metrics for narrow windows.
+		txtRaw(dc, 310, 93, ds.diagnosticsText(now, language()), fontSmall, colorForESPDiagnostics(ds, now))
 		if w > 1340 {
 			txtRaw(dc, 1140, 68, short(d.Name+" · "+d.Address, (w-1150)/7), fontSmall, headerText)
 		}
@@ -1376,7 +1379,11 @@ func draw(dc uintptr, w, h int) {
 	if !v.Connected && (comboIndex(idTransport) == 1 || restartPending()) && espScanNote != "" {
 		note = espScanNote
 	}
-	txtRaw(dc, x, 100, short(display(note), int(float64(ww)/7.6)), font, color)
+	noteY := 100
+	if _, ok := selectedESP(); ok {
+		noteY = 110
+	}
+	txtRaw(dc, x, noteY, short(display(note), int(float64(ww)/7.6)), font, color)
 	names := []string{"SPANNUNG", "STROM", "LEISTUNG", "PHASE Ah", "PHASE Wh"}
 	values := []string{"—", "—", "—", "—", "—"}
 	if s := v.Last; s != nil {
@@ -1684,4 +1691,11 @@ func drawCombo(d *drawItem) {
 	b := make([]uint16, n+2)
 	ccall(sendmsg, d.H, 0x148, uintptr(d.Item), uintptr(unsafe.Pointer(&b[0])))
 	txtRaw(d.DC, int(r.L)+5, int(r.T)+3, syscall.UTF16ToString(b), font, fg)
+}
+
+func colorForESPDiagnostics(s espStatus, now time.Time) uintptr {
+	if !s.fresh(now) || s.Firmware != bundledFirmwareVersion {
+		return orange
+	}
+	return ink
 }

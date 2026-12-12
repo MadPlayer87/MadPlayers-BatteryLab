@@ -5,13 +5,19 @@ import (
 	"encoding/hex"
 	"fmt"
 	"net"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
 )
 
 // Read-only status; never used to authorize a battery operation.
+const bundledFirmwareVersion = "2.7.12"
+
+var firmwareVersionPattern = regexp.MustCompile(`^[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}$`)
+
 type espStatus struct {
+	Firmware                      string
 	Name, Address, State, Link    string
 	Uptime, Beat, Losses, Reopens int64
 	Idle, Detailed                bool
@@ -29,7 +35,7 @@ func parseESPStatus(s, nonce string, from net.IP) (espStatus, bool) {
 		}
 		return espStatus{Name: d.Name, Address: d.Address, State: d.State, Beat: -1, Received: time.Now()}, true
 	}
-	if !((len(p) == 10 && p[0] == "BLSTATUS1") || (len(p) == 11 && p[0] == "BLSTATUS2")) || p[1] != nonce {
+	if !((len(p) == 10 && p[0] == "BLSTATUS1") || (len(p) == 11 && p[0] == "BLSTATUS2") || (len(p) == 12 && p[0] == "BLSTATUS3")) || p[1] != nonce {
 		return espStatus{}, false
 	}
 	state := p[3]
@@ -53,12 +59,18 @@ func parseESPStatus(s, nonce string, from net.IP) (espStatus, bool) {
 		return espStatus{}, false
 	}
 	v := espStatus{Name: d.Name, Address: d.Address, State: state, Link: p[8], Uptime: nums[0], Beat: nums[1], Losses: nums[2], Reopens: nums[3], Idle: p[9] == "1", Detailed: true, Received: time.Now()}
-	if len(p) == 11 && p[10] != "NA" {
+	if len(p) >= 11 && p[10] != "NA" {
 		n, e := strconv.Atoi(p[10])
 		if e != nil || n < -127 || n >= 0 || v.Link != "WLAN" {
 			return espStatus{}, false
 		}
 		v.RSSI, v.HasRSSI = n, true
+	}
+	if len(p) == 12 {
+		if !firmwareVersionPattern.MatchString(p[11]) {
+			return espStatus{}, false
+		}
+		v.Firmware = p[11]
 	}
 	return v, true
 }
@@ -82,7 +94,7 @@ func queryESPStatus(d espDevice) (espStatus, error) {
 	}
 	defer c.Close()
 	dest := &net.UDPAddr{IP: ip, Port: discoveryPort}
-	for _, prefix := range []string{"BLSTATUS2 ", "BLSTATUS1 ", "BLDISCOVER1 "} {
+	for _, prefix := range []string{"BLSTATUS3 ", "BLSTATUS2 ", "BLSTATUS1 ", "BLDISCOVER1 "} {
 		if _, e = c.WriteToUDP([]byte(prefix+nonce), dest); e != nil {
 			return espStatus{}, e
 		}
@@ -102,10 +114,10 @@ func queryESPStatus(d espDevice) (espStatus, error) {
 		if !ok || (d.Name != "" && v.Name != d.Name) {
 			continue
 		}
-		if strings.HasPrefix(string(buf[:n]), "BLSTATUS2 ") && v.Detailed {
+		if v.Firmware != "" && v.Detailed {
 			return v, nil
 		}
-		if v.Detailed || !fallback.Detailed {
+		if statusQuality(v) > statusQuality(fallback) || fallback.Name == "" {
 			fallback = v
 		}
 	}
@@ -133,4 +145,42 @@ func (s espStatus) shortText(connected bool, now time.Time) string {
 		beat = fmt.Sprintf("%.1fs", float64(s.Beat)/1000)
 	}
 	return fmt.Sprintf("ESP32 %s · %s | HB %s | Up %dh%02dm | %s %d | USB %d", state, s.Link, beat, s.Uptime/3600, (s.Uptime%3600)/60, tr("Abbr."), s.Losses, s.Reopens)
+}
+
+// Older firmware does not report a version. Never infer it from the desktop version.
+func statusQuality(s espStatus) int {
+	if s.Firmware != "" {
+		return 3
+	}
+	if s.Detailed && s.HasRSSI {
+		return 2
+	}
+	if s.Detailed {
+		return 1
+	}
+	return 0
+}
+func (s espStatus) firmwareText(now time.Time, lang string) string {
+	t := func(de, en string) string { return dialogLanguage(lang, de, en) }
+	if !s.fresh(now) {
+		return "FW — · " + t("Soll ", "Target ") + bundledFirmwareVersion
+	}
+	if s.Firmware == "" {
+		return "FW " + t("unbekannt", "unknown") + " · " + t("Soll ", "Target ") + bundledFirmwareVersion
+	}
+	if s.Firmware == bundledFirmwareVersion {
+		return "FW " + s.Firmware + " · " + t("aktuell", "up to date")
+	}
+	return "FW " + s.Firmware + " · " + t("abweichend, Soll ", "differs, target ") + bundledFirmwareVersion
+}
+func (s espStatus) diagnosticsText(now time.Time, lang string) string {
+	t := func(de, en string) string { return dialogLanguage(lang, de, en) }
+	if !s.fresh(now) || !s.Detailed {
+		return "HB — | Up — | " + t("Abbruch", "Drops") + " — | USB — | " + s.firmwareText(now, lang)
+	}
+	beat := "—"
+	if s.Beat >= 0 {
+		beat = fmt.Sprintf("%.1fs", float64(s.Beat)/1000)
+	}
+	return fmt.Sprintf("HB %s | Up %dh%02dm%02ds | %s %d | USB %d | %s", beat, s.Uptime/3600, (s.Uptime%3600)/60, s.Uptime%60, t("Abbruch", "Drops"), s.Losses, s.Reopens, s.firmwareText(now, lang))
 }

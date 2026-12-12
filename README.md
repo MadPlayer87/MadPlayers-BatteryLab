@@ -4,7 +4,7 @@
 
 **Free, open-source battery testing software for the YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.11-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
+![Version](https://img.shields.io/badge/version-2.7.12-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
 
 [🇩🇪 Deutsch](README.de.md) · [User guide (EN)](docs/en/USER-GUIDE.md) · [Firmware / flashing (EN)](docs/en/FLASH.md) · [Troubleshooting](docs/en/TROUBLESHOOTING.md) · [Support the project](SUPPORT.md)
 
@@ -38,7 +38,13 @@ These screenshots come from an actual screen recording on 8 December 2026, showi
 
 [ESP32-S3 connection overview](docs/en/CONNECTION.md)
 
-## New in 2.7.11: Live ESP32 status
+## New in 2.7.12: ESP32 diagnostics and Android branding
+
+- Main Windows window: dedicated live status line for heartbeat, uptime, connection drops, USB reopens and firmware comparison, including on narrow windows. Linux status and live dialog show the firmware too.
+- New read-only BLSTATUS3 response reports the installed firmware version; old firmware remains compatible but shows `unknown`. The bundled ESP32 firmware is 2.7.12. To report its version, stop the test safely, disconnect the tester and flash the new firmware using the existing guide. No tester command, watchdog or charging limit changes. Comparison is against the firmware bundled with the desktop, not an online update check. UDP diagnostics are informational, not cryptographic proof.
+- Android 2.7.12 uses the original full-size Windows logo and the full MadPlayer's Battery Lab title. Application ID and permanent signing setup unchanged.
+
+## 2.7.11: Live ESP32 status
 
 - ESP32 status window updates automatically using the existing read-only status polling (approximately every two seconds). Stale values are replaced by dashes after five seconds. The window is non-modal so the main controls remain accessible. Windows and Linux; firmware unchanged.
 
@@ -59,8 +65,8 @@ These screenshots come from an actual screen recording on 8 December 2026, showi
 
 ## Download and start
 
-1. Open **Releases** in this repository and download `MadPlayers_BatteryLab_2.7.11.exe` and `SHA256SUMS.txt`.
-2. Save the EXE to a writable folder such as `D:\BatteryLab`. Verify the SHA-256 hash against the release checksum (`Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.11.exe`). The supplied binary is **unsigned**; a hash is not a trusted digital signature.
+1. Open **Releases** in this repository and download `MadPlayers_BatteryLab_2.7.12.exe` and `SHA256SUMS.txt`.
+2. Save the EXE to a writable folder such as `D:\BatteryLab`. Verify the SHA-256 hash against the release checksum (`Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.12.exe`). The supplied binary is **unsigned**; a hash is not a trusted digital signature.
 3. Open BatteryLab. Try **Cycle demo** without connecting any battery first. Choose English or German in the header.
 4. For direct USB, choose **USB / COM** and the tester's CH340 COM port. Close the vendor software before connecting. For remote use, follow the [firmware guide](docs/en/FLASH.md).
 

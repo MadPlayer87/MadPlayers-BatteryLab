@@ -147,6 +147,7 @@ func liveESPDetails(d espDevice, selected bool, s espStatus, connected, restarti
 		}
 		body += "\n" + label + ": " + s.Received.Format("15:04:05")
 	}
+	body += "\n" + s.firmwareText(now, lang)
 	body += "\n" + t("Automatische Aktualisierung · Abfrage etwa alle 2 Sekunden.", "Automatic updates · polling about every 2 seconds.")
 	body += "\n" + t("Diagnosewerte seit ESP32-Start; nur Information.", "Diagnostics since ESP32 startup; information only.")
 	body += "\n\n" + t("RGB-Legende: Gelb dauerhaft = Start/Synchronisierung/Netzwerk fehlt; Rot 1 Hz = Tester fehlt oder Fehler; Grün dauerhaft = bereit; Grün 2 Hz = authentifizierter Client verbunden (auch im Leerlauf).", "RGB legend: solid yellow = startup/sync/no network; red 1 Hz = tester absent or fault; solid green = ready; green 2 Hz = authenticated client connected (including idle).")

@@ -25,6 +25,7 @@
 #include "usb/vcp_ch34x.h"
 #include "mbedtls/md.h"
 #include "protocol.hpp"
+#include "firmware_version.hpp"
 #include "recovery.hpp"
 #include "status_led_driver.hpp"
 #include "network_driver.hpp"
@@ -85,7 +86,8 @@ static void discovery(uint32_t now){
    break;
   }
   b[l] = 0;
-  bool detail2=l==34&&memcmp(b,"BLSTATUS2 ",10)==0;
+  bool detail3=l==34&&memcmp(b,"BLSTATUS3 ",10)==0;
+  bool detail2=detail3||(l==34&&memcmp(b,"BLSTATUS2 ",10)==0);
   bool detail=detail2||(l==34&&memcmp(b,"BLSTATUS1 ",10)==0);
   bool basic=l==36&&memcmp(b,"BLDISCOVER1 ",12)==0;
   if(!detail&&!basic)continue;
@@ -110,6 +112,10 @@ static void discovery(uint32_t now){
      len+=snprintf(out+len,sizeof(out)-size_t(len)," %d",int(ap.rssi));
     }else{
      len+=snprintf(out+len,sizeof(out)-size_t(len)," NA");
+    }
+    if(detail3 && len>0 && len<int(sizeof out)){
+     out[8]='3';
+     len+=snprintf(out+len,sizeof(out)-size_t(len)," %s",BL_FIRMWARE_VERSION);
     }
    }
   }else len=snprintf(out,sizeof out,"BLDEVICE1 %s %s %s",token,device_name,state);

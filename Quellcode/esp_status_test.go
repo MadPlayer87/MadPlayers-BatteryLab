@@ -58,3 +58,32 @@ func TestESPStatusRSSI(t *testing.T) {
 		}
 	}
 }
+
+func TestVersionedESPStatus(t *testing.T) {
+	ip := net.ParseIP("192.168.1.4")
+	base := "BLSTATUS3 abc BatteryLab-123456 CONNECTED 1234 300 2 3 WLAN 1 -62 "
+	s, ok := parseESPStatus(base+bundledFirmwareVersion, "abc", ip)
+	if !ok || s.Firmware != bundledFirmwareVersion || !s.HasRSSI || s.RSSI != -62 {
+		t.Fatal(s, ok)
+	}
+	line := s.diagnosticsText(s.Received, "de")
+	for _, part := range []string{"HB 0.3s", "Up 0h20m34s", "Abbruch 2", "USB 3", "FW " + bundledFirmwareVersion, "aktuell"} {
+		if !strings.Contains(line, part) {
+			t.Fatalf("missing %s: %s", part, line)
+		}
+	}
+	if !strings.Contains(s.firmwareText(s.Received.Add(6*time.Second), "de"), "FW —") {
+		t.Fatal("stale firmware")
+	}
+	if _, ok := parseESPStatus(base+"bad-version", "abc", ip); ok {
+		t.Fatal("bad version")
+	}
+	s, ok = parseESPStatus(base+"2.7.4", "abc", ip)
+	if !ok || !strings.Contains(s.firmwareText(s.Received, "de"), "abweichend") {
+		t.Fatal(s, ok)
+	}
+	s, ok = parseESPStatus("BLSTATUS2 abc BatteryLab-123456 READY 1 -1 0 0 LAN 1 NA", "abc", ip)
+	if !ok || s.Firmware != "" || !strings.Contains(s.firmwareText(s.Received, "de"), "unbekannt") {
+		t.Fatal(s, ok)
+	}
+}

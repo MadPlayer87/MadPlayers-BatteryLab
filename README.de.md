@@ -4,7 +4,7 @@
 
 **Freie, quelloffene Software für den Batterietester YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.11-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
+![Version](https://img.shields.io/badge/version-2.7.12-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
 
 [🇬🇧 English](README.md) · [Bedienungsanleitung](docs/de/BEDIENUNG.md) · [ESP32-Flash-Anleitung](docs/de/FLASH.md) · [Fehlerbehebung](docs/de/FEHLERBEHEBUNG.md) · [Projekt unterstützen](SUPPORT.md)
 
@@ -38,7 +38,13 @@ Die folgenden Aufnahmen stammen aus einer echten Bildschirmaufzeichnung vom 8. D
 
 [ESP32-S3 Anschlussübersicht](docs/de/ANSCHLUSS.md)
 
-## Neu in 2.7.11: ESP32-Live-Status
+## Neu in 2.7.12: ESP32-Diagnose und Android-Design
+
+- Hauptfenster unter Windows: eigene Live-Zeile für Heartbeat, Uptime, Verbindungsabbrüche, USB-Neuinitialisierungen und Firmware-Vergleich, auch bei schmalen Fenstern. Linux-Status und Live-Dialog zeigen ebenfalls die Firmware an.
+- Die neue lesende BLSTATUS3-Antwort meldet die installierte Firmware-Version; ältere Firmware bleibt kompatibel, meldet jedoch `unbekannt`. Mitgelieferte Firmware: 2.7.12. Für die Versionsmeldung den Test sicher beenden, Tester abziehen und die neue Firmware nach bestehender Anleitung flashen. Testerbefehle, Watchdog und Ladegrenzen bleiben unverändert. Vergleich mit der mitgelieferten Firmware, keine Online-Update-Abfrage. UDP-Diagnose ist informativ, kein kryptografischer Nachweis.
+- Android 2.7.12 erhält das originale große Windows-Logo und den vollständigen Namen MadPlayer's Battery Lab. App-ID und dauerhafte Signatur bleiben unverändert.
+
+## 2.7.11: ESP32-Live-Status
 
 - ESP32-Statusfenster aktualisiert sich automatisch über die vorhandene lesende Statusabfrage (etwa alle zwei Sekunden). Veraltete Werte werden nach fünf Sekunden ausgeblendet. Das Fenster blockiert die Hauptbedienung nicht. Windows und Linux; Firmware unverändert.
 
@@ -59,8 +65,8 @@ Die folgenden Aufnahmen stammen aus einer echten Bildschirmaufzeichnung vom 8. D
 
 ## Download und Schnellstart
 
-1. Unter **Releases** die Datei `MadPlayers_BatteryLab_2.7.11.exe` sowie `SHA256SUMS.txt` herunterladen.
-2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.11.exe` vergleichen. Die EXE ist **nicht signiert**; eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
+1. Unter **Releases** die Datei `MadPlayers_BatteryLab_2.7.12.exe` sowie `SHA256SUMS.txt` herunterladen.
+2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.12.exe` vergleichen. Die EXE ist **nicht signiert**; eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
 3. Programm öffnen und zuerst **Zyklus-Demo** ohne angeschlossene Zelle testen. Oben Deutsch oder Englisch auswählen.
 4. Für USB **USB / COM** und den CH340-Anschluss des Testers wählen. Originalsoftware vorher schließen. Für Netzwerkbetrieb die [Flash-Anleitung](docs/de/FLASH.md) beachten.
 

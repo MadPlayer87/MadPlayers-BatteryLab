@@ -1,3 +1,10 @@
+# 2.7.12 – ESP32 diagnostics and Android branding
+
+- Restore heartbeat, uptime, connection losses and USB reopens at all supported Windows widths; display live firmware version and bundled target in Windows/Linux and the live diagnostics dialog.
+- Backward-compatible BLSTATUS3 adds a firmware version. Older firmware remains usable and reports unknown. Firmware 2.7.12 must be flashed to expose its version. No changes to tester commands or safety state machine.
+- Android: original large logo, full application title, versionCode 20712. Signing and app ID unchanged.
+- ESP-IDF build and native Windows/Android GUI validation pending.
+
 # 2.7.11 – Live ESP32 diagnostics
 
 - Windows and Linux: live modeless ESP32 details, refreshed from the existing read-only polling; stale or missing values displayed as unavailable. Main controls remain available. No change to tester control or ESP32 firmware.

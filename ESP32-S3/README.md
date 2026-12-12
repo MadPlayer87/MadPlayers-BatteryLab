@@ -1,3 +1,7 @@
+## Firmware 2.7.12 – version reporting
+
+The read-only UDP BLSTATUS3 response appends the firmware version after RSSI. BLSTATUS1, BLSTATUS2 and BLDISCOVER1 remain compatible. No control/USB/watchdog changes. A full ESP-IDF build and device validation are required. Follow the flash guide; stop the test and disconnect the tester first.
+
 # 2.6.3 – Session recovery / Wiederverbindung
 
 After DISCONNECT, TCP EOF or a heartbeat timeout (>5 s), close the old session, attempt STOP and synchronize using CONNECT + STOP. Collect two fresh idle frames without resetting the counter on each retry. Retry no more often than every 3 s; if still not ready after 12 s, attempt STOP and close/reopen the CH340 handle. If opening or closing fails, remain unavailable and retry; no automatic test start. RECOVERING indicates an open USB handle without confirmed idle; USB-WAIT indicates missing/failed USB. READY requires fresh confirmed idle. A connected client cannot be displaced. No board reboot or physical USB power-cycle is implemented. An unresponsive driver may still require manual intervention; independently verify actual stop. Reflash via Windows assistant 2.6.3. Test under supervision with low current. Full ESP-IDF build and hardware recovery tests outstanding.
