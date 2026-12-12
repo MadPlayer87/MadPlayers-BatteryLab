@@ -140,24 +140,28 @@ func companionIdentity(dir string) (tls.Certificate, string, error) {
 // Dedicated authenticated companion API. No raw tester commands, firmware or credentials.
 // Return a deliberately limited snapshot; no raw frames, file paths or credentials.
 type companionSnapshot struct {
-	Version                                       string
-	Connected, Running, Demo, StopUnconfirmed     bool
-	State                                         string
-	Voltage, Current                              *float64
-	Ah, Wh                                        float64
-	SampleAt                                      time.Time
-	Points                                        []Point
-	Axes                                          GraphAxes
-	ETA                                           PhaseETA
-	Results                                       []Result
-	Control, CanStart, CanStop, CanClear, CanSkip bool
-	CanConnect, CanDisconnect                     bool
-	ESPConfigured                                 bool
-	Token                                         string
-	Plan                                          Plan
-	Phases                                        []Phase
-	Index                                         int
-	ResetPending                                  bool
+	Version                                                      string
+	Connected, Running, Demo, StopUnconfirmed                    bool
+	State                                                        string
+	Voltage, Current                                             *float64
+	Ah, Wh                                                       float64
+	SampleAt                                                     time.Time
+	Points                                                       []Point
+	Axes                                                         GraphAxes
+	ETA                                                          PhaseETA
+	Results                                                      []Result
+	Control, CanStart, CanStop, CanClear, CanSkip                bool
+	CanConnect, CanDisconnect                                    bool
+	ESPConfigured                                                bool
+	CanSelect                                                    bool
+	ConnectionKind, ConnectionAddress, DeviceName, TargetAddress string
+	ESPStatus                                                    *espStatus
+	ESPDiagnostics, ESPFirmware                                  string
+	Token                                                        string
+	Plan                                                         Plan
+	Phases                                                       []Phase
+	Index                                                        int
+	ResetPending                                                 bool
 }
 
 // A capability is short lived, single use and bound to the exact controller
@@ -220,11 +224,17 @@ func (s *companionClients) count(now time.Time) int {
 }
 
 type companionSession struct {
-	clients companionClients
-	mu      sync.Mutex
-	closed  bool
-	control bool
-	ticket  companionTicket
+	clients  companionClients
+	mu       sync.Mutex
+	closed   bool
+	control  bool
+	ticket   companionTicket
+	esp      espStatus
+	espEpoch uint64
+	espBusy  bool
+	espNext  time.Time
+	scanBusy bool
+	scanNext time.Time
 }
 
 // Explicit PC-side grant/revoke. Invalidate all outstanding capabilities.
@@ -269,13 +279,14 @@ func (s *companionSession) snapshotLocked(c *Controller, out *companionSnapshot)
 	}
 	out.Control = true
 	out.Connected = c.p != nil
+	out.CanSelect = c.companionCanSelectLocked()
 	out.ESPConfigured = c.companionAddress != "" && validPairCode(c.companionCode)
 	out.CanConnect = c.companionCanConnectLocked()
 	out.CanDisconnect = c.companionCanDisconnectLocked()
-	out.CanStart = c.webReadyLocked() && c.remoteMode != 2
+	out.CanStart = c.webReadyLocked() && c.companionTestControlLocked()
 	out.CanClear = out.CanStart
 	out.CanStop = c.p != nil
-	out.CanSkip = c.p != nil && c.remoteMode != 2 && c.e.Running && c.e.State == "Ruhepause" && !c.resetPending && !c.stopUnconfirmed && c.last != nil && idleSample(*c.last) && time.Since(c.last.At) >= 0 && time.Since(c.last.At) <= 5*time.Second
+	out.CanSkip = c.p != nil && c.companionTestControlLocked() && c.e.Running && c.e.State == "Ruhepause" && !c.resetPending && !c.stopUnconfirmed && c.last != nil && idleSample(*c.last) && time.Since(c.last.At) >= 0 && time.Since(c.last.At) <= 5*time.Second
 	// Retain a token across polling only for the same connection/phase.
 	t := s.ticket
 	if t.token == "" || time.Now().After(t.until) || t.p != c.p || t.epoch != c.connectionEpoch || !t.started.Equal(c.e.Started) || !t.stage.Equal(c.e.StageAt) || t.index != c.e.Index {
@@ -292,6 +303,7 @@ func (s *companionSession) snapshotLocked(c *Controller, out *companionSnapshot)
 
 type companionCommand struct {
 	Action, Token, Mode string
+	Address, Code       string
 	Plan                Plan
 	Confirm, Clear      bool
 }
@@ -319,7 +331,12 @@ func (s *companionSession) action(c *Controller, q companionCommand) error {
 		return fmt.Errorf("Testzustand geändert / Test state changed")
 	}
 	switch q.Action {
-	case "connect", "disconnect":
+	case "connect":
+		if q.Mode != "" {
+			return c.companionSelectLocked(q)
+		}
+		return c.companionLinkLocked(q.Action)
+	case "disconnect":
 		return c.companionLinkLocked(q.Action)
 	case "stop":
 		if c.p == nil {
@@ -327,7 +344,7 @@ func (s *companionSession) action(c *Controller, q companionCommand) error {
 		}
 		return c.stopLocked()
 	case "clear":
-		if !c.webReadyLocked() || c.remoteMode == 2 {
+		if !c.webReadyLocked() || !c.companionTestControlLocked() {
 			return fmt.Errorf("Frischer Stillstand erforderlich / Fresh idle data required")
 		}
 		return c.resetLocked()
@@ -335,7 +352,7 @@ func (s *companionSession) action(c *Controller, q companionCommand) error {
 		if q.Mode != "cycle" && q.Mode != "charge" && q.Mode != "discharge" {
 			return fmt.Errorf("Ungültiger Modus / Invalid mode")
 		}
-		if !c.webReadyLocked() || c.remoteMode == 2 {
+		if !c.webReadyLocked() || !c.companionTestControlLocked() {
 			return fmt.Errorf("Frischer Stillstand erforderlich / Fresh idle data required")
 		}
 		if err := q.Plan.validate(c.last.Product); err != nil {
@@ -344,7 +361,7 @@ func (s *companionSession) action(c *Controller, q companionCommand) error {
 		c.webArm = nil
 		return c.startWithClearLocked(q.Plan, q.Mode, q.Clear)
 	case "skip":
-		if c.remoteMode == 2 {
+		if !c.companionTestControlLocked() {
 			return fmt.Errorf("Raw TCP: monitoring only")
 		}
 		return c.skipRestLocked(t.index, t.stage)
@@ -367,6 +384,8 @@ func (s *companionSession) capture(c *Controller, lang string) companionSnapshot
 		out.Current = &current
 		out.SampleAt = v.Last.At
 	}
+	c.companionConnectionLocked(&out)
+	s.companionStatusLocked(c, &out, lang)
 	s.snapshotLocked(c, &out)
 	return out
 }
@@ -389,7 +408,8 @@ func companionHandlerWithSession(c *Controller, username, password string, sessi
 		}
 		snapshot := r.URL.Path == "/api/app/v1/snapshot" && r.Method == http.MethodGet
 		action := r.URL.Path == "/api/app/v1/action" && r.Method == http.MethodPost
-		if !snapshot && !action {
+		scan := r.URL.Path == "/api/app/v1/devices" && r.Method == http.MethodGet
+		if !snapshot && !action && !scan {
 			http.Error(w, "Method or route not allowed", 405)
 			return
 		}
@@ -404,6 +424,38 @@ func companionHandlerWithSession(c *Controller, username, password string, sessi
 		if !ok || !equalSecret(user, username) || !equalSecret(pass, password) {
 			time.Sleep(250 * time.Millisecond)
 			http.Error(w, "Unauthorized", 401)
+			return
+		}
+		if scan {
+			session.mu.Lock()
+			if session.closed || !session.control {
+				session.mu.Unlock()
+				http.Error(w, "Remote control disabled", 403)
+				return
+			}
+			if session.scanBusy || time.Now().Before(session.scanNext) {
+				session.mu.Unlock()
+				http.Error(w, "Scan busy", 429)
+				return
+			}
+			session.scanBusy = true
+			session.scanNext = time.Now().Add(3 * time.Second)
+			session.mu.Unlock()
+			defer func() { session.mu.Lock(); session.scanBusy = false; session.mu.Unlock() }()
+			d := scanESP("")
+			session.mu.Lock()
+			allowed := !session.closed && session.control
+			session.mu.Unlock()
+			if !allowed {
+				http.Error(w, "Remote control disabled", 403)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_ = json.NewEncoder(w).Encode(struct {
+				Devices []espDevice
+				Ports   []string
+				Sent    bool
+			}{d.Devices, ports(), d.Sent})
 			return
 		}
 		if action {

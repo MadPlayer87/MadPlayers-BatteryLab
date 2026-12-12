@@ -1,3 +1,9 @@
+# 2.7.14 – Android device selection and live ESP status
+
+- PC-side ESP32 discovery and USB enumeration, manual private IPv4, TCP monitor and legacy watchdog selection; unauthenticated TCP monitoring/STOP only via companion.
+- Live connected endpoint and ESP diagnostics, stale data expiration; desktop diagnostics follow actual authenticated connection.
+- Same Android signing key, same firmware 2.7.12. Hardware and APK UI tests pending.
+
 # 2.7.13 – ESP32 connection from Android and retained remote grant
 
 - Authenticated Android clients can connect the ESP32 last configured on the PC, or disconnect after stopping the test. The PC retains its transport and pairing code; neither can be supplied by the app. No automatic test starts.

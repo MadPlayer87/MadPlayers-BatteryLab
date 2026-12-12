@@ -478,6 +478,15 @@ func (a *linuxApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				until = a.restartUntil
 				a.mu.Unlock()
 			}
+			a.c.mu.Lock()
+			if a.c.p != nil {
+				if p, ok := a.c.p.(*tcpPort); ok && p.authenticated {
+					t = espDevice{Address: a.c.name, State: "UNVERIFIED"}
+				} else {
+					t = espDevice{}
+				}
+			}
+			a.c.mu.Unlock()
 			if t.Address == "" {
 				jsonReply(w, map[string]any{"Target": t}, nil)
 				return

@@ -44,6 +44,9 @@ final class PinnedClient {
     static String snapshot(String address,String fingerprint,String username,String password,String language)throws Exception{
         return request(address,fingerprint,username,password,"/api/app/v1/snapshot?lang="+("en".equals(language)?"en":"de"),null);
     }
+    static String devices(String address,String fingerprint,String username,String password)throws Exception{
+        return request(address,fingerprint,username,password,"/api/app/v1/devices",null);
+    }
     static String action(String address,String fingerprint,String username,String password,String json)throws Exception{
         if(json==null||json.getBytes(StandardCharsets.UTF_8).length>4096)throw new IllegalArgumentException("Invalid command");
         return request(address,fingerprint,username,password,"/api/app/v1/action",json);

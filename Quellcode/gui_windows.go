@@ -249,8 +249,22 @@ func selectedESP() (espDevice, bool) {
 	}
 	return espDevices[i], true
 }
+func statusESP() (espDevice, bool) {
+	ctrl.mu.Lock()
+	if ctrl.p != nil {
+		if p, ok := ctrl.p.(*tcpPort); ok && p.authenticated {
+			a := ctrl.name
+			ctrl.mu.Unlock()
+			return espDevice{Address: a, State: "UNVERIFIED"}, true
+		}
+		ctrl.mu.Unlock()
+		return espDevice{}, false
+	}
+	ctrl.mu.Unlock()
+	return selectedESP()
+}
 func pollESP() {
-	d, ok := selectedESP()
+	d, ok := statusESP()
 	select {
 	case r := <-espPollResults:
 		pollBusy = false
@@ -274,16 +288,16 @@ func pollESP() {
 	go func(d espDevice) { s, e := queryESPStatus(d); espPollResults <- espPollResult{d, s, e} }(d)
 }
 func restartAllowed(v View) bool {
-	d, ok := selectedESP()
+	d, ok := statusESP()
 	return ok && espStatusMatches(liveESP, d) && liveESP.fresh(time.Now()) && liveESP.Detailed && liveESP.State == "CONNECTED" && liveESP.Idle && v.Connected && v.Name == d.Address && !v.Running && !v.StopUnconfirmed && !v.ResetPending && v.Last != nil && idleSample(*v.Last) && time.Since(v.Last.At) <= 3*time.Second
 }
 func showESPDetails() {
-	if _, ok := selectedESP(); !ok {
+	if _, ok := statusESP(); !ok {
 		alert("Kein ESP32 ausgewählt")
 		return
 	}
 	showLiveVisual(hwnd, bilingual("ESP32-Status", "ESP32 status"), func() (string, dialogVisual) {
-		d, ok := selectedESP()
+		d, ok := statusESP()
 		return liveESPDetails(d, ok, liveESP, fullView.Connected, restartPending(), time.Now(), language())
 	})
 }
@@ -1308,7 +1322,7 @@ func draw(dc uintptr, w, h int) {
 	if v.Running {
 		status += "  |  TEST LÄUFT"
 	}
-	if d, ok := selectedESP(); ok {
+	if d, ok := statusESP(); ok {
 		now := time.Now()
 		ds := liveESP
 		if !espStatusMatches(ds, d) {
@@ -1356,7 +1370,7 @@ func draw(dc uintptr, w, h int) {
 		// Separate diagnostic strip: never suppress metrics for narrow windows.
 		txtRaw(dc, 310, 93, ds.diagnosticsText(now, language()), fontSmall, colorForESPDiagnostics(ds, now))
 		if w > 1340 {
-			txtRaw(dc, 1140, 68, short(d.Name+" · "+d.Address, (w-1150)/7), fontSmall, headerText)
+			txtRaw(dc, 1140, 68, short(ds.Name+" · "+d.Address, (w-1150)/7), fontSmall, headerText)
 		}
 	} else {
 		if isESPMode(comboIndex(idTransport)) {

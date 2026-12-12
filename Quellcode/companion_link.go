@@ -2,11 +2,9 @@ package main
 
 import (
 	"fmt"
-	"time"
 )
 
-// Only a previously authenticated PC-selected ESP32 may be connected remotely.
-// A phone cannot supply IP addresses, ports, credentials or raw commands.
+// Legacy compatibility: connect with no explicit device selection uses the previous authenticated ESP32.
 func (c *Controller) restoreCompanionTarget(address, code string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -16,10 +14,10 @@ func (c *Controller) restoreCompanionTarget(address, code string) {
 	}
 }
 func (c *Controller) companionCanConnectLocked() bool {
-	return c.p == nil && !c.e.Running && !c.resetPending && !c.maintenance && !time.Now().Before(c.reconnectAfter) && c.companionAddress != "" && validPairCode(c.companionCode)
+	return c.companionCanSelectLocked() && c.companionAddress != "" && validPairCode(c.companionCode)
 }
 func (c *Controller) companionCanDisconnectLocked() bool {
-	return c.p != nil && c.remoteMode == 1 && c.companionAddress != "" && c.companionAddress == c.name && !c.e.Running && !c.resetPending && !c.stopUnconfirmed && !c.maintenance && (c.last == nil || c.webReadyLocked())
+	return c.p != nil && !c.demo && !c.e.Running && !c.resetPending && !c.stopUnconfirmed && !c.maintenance && (c.last == nil || c.webReadyLocked())
 }
 func (c *Controller) companionLinkLocked(action string) error {
 	switch action {
