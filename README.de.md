@@ -1,10 +1,10 @@
 <p align="center"><img src="docs/images/logo.png" alt="MadPlayer’s BatteryLab" width="720"></p>
 
-# MadPlayer’s BatteryLab
+# MadPlayer’s BatteryLab für den YPSDZ-0550 Batterietester
 
 **Freie, quelloffene Software für den Batterietester YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.14-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
+![Version](https://img.shields.io/badge/version-2.7.16-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
 
 [🇬🇧 English](README.md) · [Bedienungsanleitung](docs/de/BEDIENUNG.md) · [ESP32-Flash-Anleitung](docs/de/FLASH.md) · [Fehlerbehebung](docs/de/FEHLERBEHEBUNG.md) · [Projekt unterstützen](SUPPORT.md)
 
@@ -37,6 +37,16 @@ Die folgenden Aufnahmen stammen aus einer echten Bildschirmaufzeichnung vom 8. D
 | Netzwerkdiagnose | [Screenshot](docs/images/video-274/05-network-diagnostics.png) |
 
 [ESP32-S3 Anschlussübersicht](docs/de/ANSCHLUSS.md)
+
+## Neu in 2.7.16: Automatische PDF-Prüfberichte
+
+- Nach einem echten Lade-, Entlade- oder gesamten Zyklustest wird der PDF-Prüfbericht automatisch neben Mess-CSV, Ergebnis-CSV und JSON-Bericht gespeichert. Auch gestoppte/abgebrochene Tests mit Messdaten werden mit tatsächlichem Status archiviert. Keine automatische PDF für Demo oder reines Monitoring; manueller Export bleibt erhalten. Kein PDF-Fenster öffnet sich.
+- Firmware 2.7.12 und Android-Signatur unverändert.
+
+## Neu in 2.7.15: Animierter ESP32-Status in der Kopfzeile
+
+- Windows-Kopfzeile bildet den gemeldeten ESP32-LED-Zustand nach: READY grün dauerhaft, CONNECTED grün 2 Hz, USB-WAIT rot 1 Hz, Sync/Suche gelb. Der Text bleibt in der Dunkelphase lesbar. Keine Messung der physischen LED.
+- Desktop und Android 2.7.15, ESP32-Firmware 2.7.12 unverändert. Repository-Name enthält die Modellbezeichnung YPSDZ-0550.
 
 ## Neu in 2.7.14: Vollständige Geräteverbindung und ESP-Diagnose in Android
 
@@ -77,8 +87,8 @@ Die folgenden Aufnahmen stammen aus einer echten Bildschirmaufzeichnung vom 8. D
 
 ## Download und Schnellstart
 
-1. Unter **Releases** die Datei `MadPlayers_BatteryLab_2.7.14.exe` sowie `SHA256SUMS.txt` herunterladen.
-2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.14.exe` vergleichen. Die EXE ist **nicht signiert**; eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
+1. Unter **Releases** die Datei `MadPlayers_BatteryLab_2.7.16.exe` sowie `SHA256SUMS.txt` herunterladen.
+2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.16.exe` vergleichen. Die EXE ist **nicht signiert**; eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
 3. Programm öffnen und zuerst **Zyklus-Demo** ohne angeschlossene Zelle testen. Oben Deutsch oder Englisch auswählen.
 4. Für USB **USB / COM** und den CH340-Anschluss des Testers wählen. Originalsoftware vorher schließen. Für Netzwerkbetrieb die [Flash-Anleitung](docs/de/FLASH.md) beachten.
 

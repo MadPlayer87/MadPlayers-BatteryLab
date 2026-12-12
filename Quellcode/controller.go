@@ -39,6 +39,8 @@ type Controller struct {
 	maintenance                     bool
 	reconnectAfter                  time.Time
 	name, note, path                string
+	reportNotice                    string
+	logTestStarted                  time.Time
 	last                            *Sample
 	e                               Engine
 	f                               *os.File
@@ -78,12 +80,23 @@ func (c *Controller) closeLog() {
 			}
 		}
 		if !c.e.Running {
-			if err := c.archiveReportLocked(strings.TrimSuffix(c.path, ".csv")); err != nil {
+			base := strings.TrimSuffix(c.path, ".csv")
+			if err := c.archiveReportLocked(base); err != nil {
 				c.note += " | Berichtsarchiv: " + err.Error()
+			}
+			// Only finalize the real test belonging to this log. No report for
+			// passive monitoring, demo, a failed pre-start or subsequent CLEAR.
+			if !c.demo && !c.logTestStarted.IsZero() && c.logTestStarted.Equal(c.e.Started) && len(c.e.Points) > 0 {
+				if err := saveReportPDF(base+"_Pruefbericht.pdf", c.reportLocked()); err != nil {
+					c.reportNotice = "Automatischer PDF-Export fehlgeschlagen: " + err.Error()
+				} else {
+					c.reportNotice = "PDF-Prüfbericht automatisch gespeichert"
+				}
 			}
 		}
 		c.f = nil
 		c.csv = nil
+		c.logTestStarted = time.Time{}
 	}
 }
 func (c *Controller) logStart() error {
@@ -308,8 +321,13 @@ func (c *Controller) startLocked(p Plan, mode string) error {
 	c.monitorPrev, c.monitorMode = nil, 0
 	c.monitorAt = time.Now()
 	c.note = ""
+	c.reportNotice = ""
 	c.testCell = c.nextCell
+	previousStart := c.e.Started
 	err := c.e.start(p, mode, *c.last, time.Now(), c.send)
+	if err == nil || !c.e.Started.Equal(previousStart) {
+		c.logTestStarted = c.e.Started
+	}
 	if err != nil {
 		c.stopUnconfirmed = c.e.State == "Abbruch"
 		c.stopIdle = 0
@@ -676,6 +694,12 @@ func (c *Controller) viewPhaseLocked(graph bool, phase int) View {
 		if c.note != "" {
 			v.Note += " | " + c.note
 		}
+	}
+	if c.reportNotice != "" {
+		if v.Note != "" {
+			v.Note += " | "
+		}
+		v.Note += c.reportNotice
 	}
 	if !c.demo && c.e.Running && c.remoteMode == 1 && c.last != nil && time.Since(c.last.At) > 3*time.Second && time.Since(c.last.At) <= 8*time.Second {
 		v.Note += " | Netzwerk/Messdaten verzögert – warte auf frische Werte"

@@ -1,10 +1,10 @@
 <p align="center"><img src="docs/images/logo.png" alt="MadPlayer’s BatteryLab" width="720"></p>
 
-# MadPlayer’s BatteryLab
+# MadPlayer’s BatteryLab for YPSDZ-0550 Battery Tester
 
 **Free, open-source battery testing software for the YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.14-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
+![Version](https://img.shields.io/badge/version-2.7.16-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
 
 [🇩🇪 Deutsch](README.de.md) · [User guide (EN)](docs/en/USER-GUIDE.md) · [Firmware / flashing (EN)](docs/en/FLASH.md) · [Troubleshooting](docs/en/TROUBLESHOOTING.md) · [Support the project](SUPPORT.md)
 
@@ -37,6 +37,16 @@ These screenshots come from an actual screen recording on 8 December 2026, showi
 | Network diagnostics | [Screenshot](docs/images/video-274/05-network-diagnostics.png) |
 
 [ESP32-S3 connection overview](docs/en/CONNECTION.md)
+
+## New in 2.7.16: Automatic PDF test reports
+
+- On completion of a real charge, discharge or entire cycle test, BatteryLab automatically saves the PDF report beside its measurement CSV, result CSV and JSON report. Stopped/aborted runs with recorded measurements are also saved, labelled with their actual status. No PDF for passive monitoring or demos; manual export remains available. No additional PDF viewer opens.
+- Firmware 2.7.12 and Android signing unchanged.
+
+## New in 2.7.15: Animated ESP32 header status
+
+- Windows header mirrors the reported ESP32 LED pattern: green steady when READY, green 2 Hz when CONNECTED, red 1 Hz in USB-WAIT; yellow during sync/search. The text remains readable in the off phase. Not a physical LED sensor.
+- Desktop and Android 2.7.15, unchanged ESP32 firmware 2.7.12. Repository name identifies the YPSDZ-0550 tester.
 
 ## New in 2.7.14: Complete Android device connection and ESP diagnostics
 
@@ -77,8 +87,8 @@ These screenshots come from an actual screen recording on 8 December 2026, showi
 
 ## Download and start
 
-1. Open **Releases** in this repository and download `MadPlayers_BatteryLab_2.7.14.exe` and `SHA256SUMS.txt`.
-2. Save the EXE to a writable folder such as `D:\BatteryLab`. Verify the SHA-256 hash against the release checksum (`Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.14.exe`). The supplied binary is **unsigned**; a hash is not a trusted digital signature.
+1. Open **Releases** in this repository and download `MadPlayers_BatteryLab_2.7.16.exe` and `SHA256SUMS.txt`.
+2. Save the EXE to a writable folder such as `D:\BatteryLab`. Verify the SHA-256 hash against the release checksum (`Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.16.exe`). The supplied binary is **unsigned**; a hash is not a trusted digital signature.
 3. Open BatteryLab. Try **Cycle demo** without connecting any battery first. Choose English or German in the header.
 4. For direct USB, choose **USB / COM** and the tester's CH340 COM port. Close the vendor software before connecting. For remote use, follow the [firmware guide](docs/en/FLASH.md).
 

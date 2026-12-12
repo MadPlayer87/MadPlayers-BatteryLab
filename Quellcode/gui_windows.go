@@ -1302,15 +1302,11 @@ func chart(dc uintptr, x, y, w, h int, v View, idx int, xmax float64) {
 	}
 
 }
-func draw(dc uintptr, w, h int) {
-	fill(dc, 0, 0, w, h, paper)
-	fill(dc, 0, 0, w, 92, header)
-	if !drawBrand(dc, 8, 2) {
-		txt(dc, 18, 10, "MadPlayer’s BatteryLab", fontTitle, headerText)
-	} else {
-		txt(dc, 288, 22, "Version "+appVersion, fontTitle, headerText)
+func drawHeaderConnection(dc uintptr, w int, now time.Time) {
+	if w-ledLegendWidth <= 480 {
+		return
 	}
-	txt(dc, 288, 51, "NATIVE  •  YPSDZ", fontSmall, rgb(191, 210, 231))
+	fill(dc, 480, 3, w-ledLegendWidth-480, 22, header)
 	v := current
 	status := "NICHT VERBUNDEN"
 	if v.Connected {
@@ -1323,7 +1319,6 @@ func draw(dc uintptr, w, h int) {
 		status += "  |  TEST LÄUFT"
 	}
 	if d, ok := statusESP(); ok {
-		now := time.Now()
 		ds := liveESP
 		if !espStatusMatches(ds, d) {
 			ds = espStatus{}
@@ -1340,7 +1335,6 @@ func draw(dc uintptr, w, h int) {
 				col = rgb(255, 203, 85)
 			}
 		}
-		fill(dc, 480, 12, 9, 9, col)
 		line := ds.shortText(v.Connected, now)
 		if ds.fresh(now) && ds.Detailed {
 			line = strings.SplitN(line, " | ", 2)[0]
@@ -1351,7 +1345,6 @@ func draw(dc uintptr, w, h int) {
 			if fullView.Last == nil || now.Sub(fullView.Last.At) > 5*time.Second {
 				line = "ESP32 · " + tr("UDP-Status fehlt") + " | " + tr("Messdaten fehlen")
 			}
-			fill(dc, 480, 12, 9, 9, col)
 		}
 		if v.Running {
 			line += " | " + tr("TEST LÄUFT")
@@ -1360,9 +1353,39 @@ func draw(dc uintptr, w, h int) {
 		if restartPending() {
 			col = rgb(255, 203, 85)
 			line = "ESP32 · " + tr("NEUSTART / SUCHE") + fmt.Sprintf(" %ds", int(now.Sub(restartStarted).Seconds()))
+		}
+		if espHeaderLightOn(ds, v.Connected, restartPending(), now) {
 			fill(dc, 480, 12, 9, 9, col)
+		} else {
+			fill(dc, 480, 12, 9, 9, rgb(55, 64, 74))
+			col = headerText // keep the status legible in the dark half-cycle
 		}
 		txtRaw(dc, 496, 8, short(line, int(math.Max(8, float64(w-ledLegendWidth-496)/7))), fontSmall, col)
+	} else {
+		if isESPMode(comboIndex(idTransport)) {
+			status = "ESP32 · " + tr("Kein ESP32 ausgewählt")
+		}
+		txtRaw(dc, 480, 8, short(display(status), int(math.Max(8, float64(w-ledLegendWidth-480)/7))), fontSmall, headerText)
+	}
+}
+
+func draw(dc uintptr, w, h int) {
+	fill(dc, 0, 0, w, h, paper)
+	fill(dc, 0, 0, w, 92, header)
+	if !drawBrand(dc, 8, 2) {
+		txt(dc, 18, 10, "MadPlayer’s BatteryLab", fontTitle, headerText)
+	} else {
+		txt(dc, 288, 22, "Version "+appVersion, fontTitle, headerText)
+	}
+	txt(dc, 288, 51, "NATIVE  •  YPSDZ", fontSmall, rgb(191, 210, 231))
+	v := current
+	now := time.Now()
+	drawHeaderConnection(dc, w, now)
+	if d, ok := statusESP(); ok {
+		ds := liveESP
+		if !espStatusMatches(ds, d) {
+			ds = espStatus{}
+		}
 		drawWifi(dc, w, ds, now)
 		if restartPending() {
 			ds = espStatus{}
@@ -1372,11 +1395,6 @@ func draw(dc uintptr, w, h int) {
 		if w > 1340 {
 			txtRaw(dc, 1140, 68, short(ds.Name+" · "+d.Address, (w-1150)/7), fontSmall, headerText)
 		}
-	} else {
-		if isESPMode(comboIndex(idTransport)) {
-			status = "ESP32 · " + tr("Kein ESP32 ausgewählt")
-		}
-		txtRaw(dc, 480, 8, short(display(status), int(math.Max(8, float64(w-ledLegendWidth-480)/7))), fontSmall, headerText)
 	}
 	drawLEDLegend(dc, w, time.Now())
 	fill(dc, 0, 92, 298, h-92, sidebar)
@@ -1501,7 +1519,7 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		if w == 2 {
 			var r rect
 			ccall(getrect, h, uintptr(unsafe.Pointer(&r)))
-			r.L = r.R - ledLegendWidth
+			r.L = 480
 			r.B = 25
 			ccall(invalidate, h, uintptr(unsafe.Pointer(&r)), 0)
 			return 0
@@ -1544,8 +1562,10 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		dc := ccall(up("BeginPaint"), h, uintptr(unsafe.Pointer(&p)))
 		var r rect
 		ccall(getrect, h, uintptr(unsafe.Pointer(&r)))
-		if p.R.T >= 0 && p.R.B <= 25 && p.R.L >= r.R-ledLegendWidth && p.R.R > p.R.L && font != 0 {
-			drawLEDLegend(dc, int(r.R), time.Now())
+		if p.R.T >= 0 && p.R.B <= 25 && p.R.L >= 480 && p.R.R > p.R.L && font != 0 {
+			now := time.Now()
+			drawHeaderConnection(dc, int(r.R), now)
+			drawLEDLegend(dc, int(r.R), now)
 			ccall(up("EndPaint"), h, uintptr(unsafe.Pointer(&p)))
 			return 0
 		}

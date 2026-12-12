@@ -57,10 +57,10 @@ jobs:
           java -cp "$RUNNER_TEMP/client-tests" de.madplayer.batterylab.PinnedClientTest
           java -cp "$RUNNER_TEMP/client-tests" de.madplayer.batterylab.PlanPresetsTest
       - name: Build test APK
-        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main' || github.repository != 'MadPlayer87/MadPlayers-BatteryLab'
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main' || github.repository_id != '1488979634'
         run: bash Android/Build-APK.sh debug
       - name: Build signed public APK
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'MadPlayer87/MadPlayers-BatteryLab'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository_id == '1488979634'
         shell: bash
         env:
           BL_ANDROID_KEYSTORE_B64: ${{ secrets.BL_ANDROID_KEYSTORE_B64 }}
@@ -77,7 +77,7 @@ jobs:
           sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?}}"
           "$sdk/build-tools/35.0.0/apksigner" verify --verbose --print-certs dist/*-release.apk > dist/Android-signing-certificate.txt
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main' || github.repository != 'MadPlayer87/MadPlayers-BatteryLab'
+        if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main' || github.repository_id != '1488979634'
         with:
           name: BatteryLab-Android-debug
           path: |
@@ -85,7 +85,7 @@ jobs:
             dist/SHA256SUMS-Android.txt
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'MadPlayer87/MadPlayers-BatteryLab'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository_id == '1488979634'
         with:
           name: BatteryLab-Android-release
           path: |

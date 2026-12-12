@@ -1,3 +1,12 @@
+# 2.7.16 – Automatic PDF test reports
+
+- Automatic PDF report on real logged test completion, including measured aborted runs; saved alongside the original CSV and JSON, no viewer popup. Manual report export remains. No automatic demo or passive-monitor reports. Atomic PDF file writes, visible export errors. Firmware 2.7.12 and Android signing unchanged.
+
+# 2.7.15 – Animated ESP32 header and repository branding
+
+- Windows header: READY steady green; CONNECTED green 2 Hz; USB-WAIT red 1 Hz. Status text remains readable. No physical LED synchronization.
+- Repository title identifies the YPSDZ-0550 battery tester. Android signing and ESP32 firmware 2.7.12 unchanged.
+
 # 2.7.14 – Android device selection and live ESP status
 
 - PC-side ESP32 discovery and USB enumeration, manual private IPv4, TCP monitor and legacy watchdog selection; unauthenticated TCP monitoring/STOP only via companion.

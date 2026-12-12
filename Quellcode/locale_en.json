@@ -325,6 +325,8 @@
   "PDF erstellt, JSON fehlgeschlagen:": "PDF created, JSON failed:",
   "PDF und Berichtsarchiv gespeichert:": "PDF and report archive saved:",
   "PDF-Bericht": "PDF report",
+  "PDF-Prüfbericht automatisch gespeichert": "PDF report saved automatically",
+  "Automatischer PDF-Export fehlgeschlagen": "Automatic PDF export failed",
   "PHASE Ah": "PHASE Ah",
   "PHASE Wh": "PHASE Wh",
   "PHASENLIMIT": "PHASE LIMIT",
