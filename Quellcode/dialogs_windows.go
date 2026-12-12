@@ -4,6 +4,7 @@ package main
 
 import (
 	"path/filepath"
+	"reflect"
 	"strings"
 	"syscall"
 	"unsafe"
@@ -21,6 +22,8 @@ type dialogData struct {
 	primary            int
 	visual             dialogVisual
 	cardCols, cardRows int
+	bodyWin            uintptr
+	live               func() (string, dialogVisual)
 }
 
 var dialogs = map[uintptr]*dialogData{}
@@ -184,6 +187,30 @@ func clearChoice(owner uintptr, web bool) int {
 		[]dialogChoice{{6, label}, {7, bilingual("Ohne CLEAR", "Without CLEAR")}, {2, bilingual("Abbrechen", "Cancel")}}, 6, 2, clearVisual(language()))
 }
 func showVisualChoice(owner uintptr, title, body string, choices []dialogChoice, primary, defaultID int, visual dialogVisual) int {
+	return showDialog(owner, title, body, choices, primary, defaultID, visual, nil)
+}
+
+// Live diagnostics are modeless so the main STOP control stays accessible.
+func showLiveVisual(owner uintptr, title string, live func() (string, dialogVisual)) {
+	for h, d := range dialogs {
+		if d.live != nil {
+			ccall(up("ShowWindow"), h, 5)
+			ccall(up("SetForegroundWindow"), h)
+			return
+		}
+	}
+	body, visual := live()
+	showDialog(owner, title, body, []dialogChoice{{1, bilingual("Schließen", "Close")}}, 1, 1, visual, live)
+}
+func modalDialogOpen() bool {
+	for _, d := range dialogs {
+		if d.live == nil {
+			return true
+		}
+	}
+	return false
+}
+func showDialog(owner uintptr, title, body string, choices []dialogChoice, primary, defaultID int, visual dialogVisual, live func() (string, dialogVisual)) int {
 	if !dialogClassRegistered {
 		wc := wndclass{Size: uint32(unsafe.Sizeof(wndclass{})), Proc: dialogCallback, Instance: inst, Cursor: ccall(up("LoadCursorW"), 0, 32512), Class: ptr("BatteryLabThemedDialog")}
 		if ccall(up("RegisterClassExW"), uintptr(unsafe.Pointer(&wc))) == 0 {
@@ -208,6 +235,9 @@ func showVisualChoice(owner uintptr, title, body string, choices []dialogChoice,
 	rows := (len(visual.Cards) + cols - 1) / cols
 	cardsH := rows * 90
 	bodyH := 90 + 20*(len([]rune(body))/78+strings.Count(body, "\n"))
+	if live != nil {
+		bodyH = 290
+	}
 	if bodyH > 365 {
 		bodyH = 365
 	}
@@ -241,7 +271,7 @@ func showVisualChoice(owner uintptr, title, body string, choices []dialogChoice,
 	if h == 0 {
 		return 2
 	}
-	d := &dialogData{result: 2, title: title, body: body, choices: choices, primary: primary, visual: visual, cardCols: cols, cardRows: rows}
+	d := &dialogData{result: 2, title: title, body: body, choices: choices, primary: primary, visual: visual, cardCols: cols, cardRows: rows, live: live}
 	dialogs[h] = d
 	var cr rect
 	ccall(getrect, h, uintptr(unsafe.Pointer(&cr)))
@@ -257,6 +287,7 @@ func showVisualChoice(owner uintptr, title, body string, choices []dialogChoice,
 		delete(dialogs, h)
 		return 2
 	}
+	d.bodyWin = bodyWin
 	ccall(sendmsg, bodyWin, 0x30, font, 1)
 	ccall(sendmsg, bodyWin, 0xd3, 3, uintptr(8|8<<16)) // EM_SETMARGINS
 	themeChild(bodyWin)
@@ -274,7 +305,7 @@ func showVisualChoice(owner uintptr, title, body string, choices []dialogChoice,
 			focus = bh
 		}
 	}
-	wasEnabled := ccall(up("IsWindowEnabled"), owner) != 0
+	wasEnabled := live == nil && ccall(up("IsWindowEnabled"), owner) != 0
 	if wasEnabled {
 		ccall(enable, owner, 0)
 	}
@@ -283,6 +314,13 @@ func showVisualChoice(owner uintptr, title, body string, choices []dialogChoice,
 	ccall(up("SetForegroundWindow"), h)
 	if focus != 0 {
 		ccall(up("SetFocus"), focus)
+	}
+	if live != nil {
+		if ccall(up("SetTimer"), h, 1, 500, 0) == 0 {
+			ccall(up("DestroyWindow"), h)
+			return 2
+		}
+		return 1
 	}
 	var m msg
 	for !d.closed {
@@ -315,6 +353,30 @@ func showVisualChoice(owner uintptr, title, body string, choices []dialogChoice,
 func dialogWnd(h uintptr, m uint32, w, l uintptr) uintptr {
 	d := dialogs[h]
 	switch m {
+	case 0x113:
+		if d != nil && d.live != nil && w == 1 {
+			body, visual := d.live()
+			if d.cardRows == 0 {
+				visual.Cards = nil
+			}
+			if body != d.body {
+				d.body = body
+				ccall(settext, d.bodyWin, ptr(strings.ReplaceAll(body, "\n", "\r\n")))
+			}
+			if !reflect.DeepEqual(d.visual, visual) {
+				d.visual = visual
+				var r rect
+				ccall(getrect, h, uintptr(unsafe.Pointer(&r)))
+				r.B = int32(82 + d.cardRows*90)
+				ccall(invalidate, h, uintptr(unsafe.Pointer(&r)), 0)
+			}
+			return 0
+		}
+	case 0x100:
+		if d != nil && d.live != nil && w == 27 {
+			ccall(up("DestroyWindow"), h)
+			return 0
+		}
 	case 0x111:
 		if d != nil && w>>16 == 0 {
 			for _, b := range d.choices {
@@ -331,6 +393,10 @@ func dialogWnd(h uintptr, m uint32, w, l uintptr) uintptr {
 	case 0x2:
 		if d != nil {
 			d.closed = true
+			if d.live != nil {
+				ccall(up("KillTimer"), h, 1)
+				delete(dialogs, h)
+			}
 		}
 		return 0
 	case 0xf:

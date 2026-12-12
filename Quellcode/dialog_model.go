@@ -97,3 +97,58 @@ func espVisual(s espStatus, now time.Time, lang string) dialogVisual {
 	v.Cards = append(v.Cards, link)
 	return v
 }
+
+// Status presentation uses the existing UDP polling cache, never sends control commands.
+// Keep four slots even when details are unavailable so the live dialog does not jump.
+func liveESPDetails(d espDevice, selected bool, s espStatus, connected, restarting bool, now time.Time, lang string) (string, dialogVisual) {
+	t := func(de, en string) string { return dialogLanguage(lang, de, en) }
+	if !selected || !espStatusMatches(s, d) || restarting {
+		s = espStatus{}
+	}
+	visual := espVisual(s, now, lang)
+	state := s.shortText(connected, now)
+	if !selected {
+		state = t("Kein ESP32 ausgewählt", "No ESP32 selected")
+	} else if restarting {
+		state = t("ESP32 startet neu / Suche läuft", "ESP32 restarting / searching")
+	}
+	fresh := s.fresh(now)
+	if !fresh {
+		visual.Kind = "warning"
+		visual.Eyebrow = t("ESP32 · WARTE AUF STATUS", "ESP32 · WAITING FOR STATUS")
+	} else {
+		visual.Eyebrow = t("ESP32 · LIVE-DIAGNOSE", "ESP32 · LIVE DIAGNOSTICS")
+	}
+	if len(visual.Cards) == 0 {
+		for _, label := range []string{t("Laufzeit", "Uptime"), "Heartbeat", t("Verbindungsabbrüche", "Connection losses"), t("Netzwerk", "Network")} {
+			visual.Cards = append(visual.Cards, dialogCard{label, "—", t("Keine aktuellen Detaildaten", "No current details"), "warning", nil})
+		}
+	}
+	body := state
+	if selected {
+		name := d.Name
+		if name == "" {
+			name = "ESP32"
+		}
+		body = name + " · " + d.Address + "\n" + body
+	}
+	if fresh && s.Detailed {
+		// Retain full details even on small displays where cards are hidden.
+		for _, c := range visual.Cards {
+			body += "\n" + c.Label + ": " + c.Value
+		}
+		body += "\n" + t("USB-Neuinitialisierungen", "USB reopens") + ": " + fmt.Sprint(s.Reopens)
+	}
+
+	if !s.Received.IsZero() {
+		label := t("Letzte Statusmeldung", "Last status response")
+		if !fresh {
+			label = t("Letzte Statusmeldung (veraltet)", "Last status response (stale)")
+		}
+		body += "\n" + label + ": " + s.Received.Format("15:04:05")
+	}
+	body += "\n" + t("Automatische Aktualisierung · Abfrage etwa alle 2 Sekunden.", "Automatic updates · polling about every 2 seconds.")
+	body += "\n" + t("Diagnosewerte seit ESP32-Start; nur Information.", "Diagnostics since ESP32 startup; information only.")
+	body += "\n\n" + t("RGB-Legende: Gelb dauerhaft = Start/Synchronisierung/Netzwerk fehlt; Rot 1 Hz = Tester fehlt oder Fehler; Grün dauerhaft = bereit; Grün 2 Hz = authentifizierter Client verbunden (auch im Leerlauf).", "RGB legend: solid yellow = startup/sync/no network; red 1 Hz = tester absent or fault; solid green = ready; green 2 Hz = authenticated client connected (including idle).")
+	return body, visual
+}

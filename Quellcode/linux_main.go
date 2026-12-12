@@ -440,14 +440,19 @@ func (a *linuxApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			if r.URL.Query().Get("phase") == "" {
 				phase = -1
 			}
+			a.mu.Lock()
+			appOn, clients, webOn := a.companion.running(), a.companion.clientCount(), a.m.running()
+			a.mu.Unlock()
 			v := localizedView(a.c.viewPhase(true, phase), language())
 			jsonReply(w, struct {
 				View
-				Cell, NextCell CellSetup
-				Early          *EarlyChargeStop
-				Rest           time.Time
-				Web            webState
-			}{v, v.Cell, v.NextCell, v.EarlyStop, v.RestSince, a.c.webStatus()}, nil)
+				Cell, NextCell       CellSetup
+				Early                *EarlyChargeStop
+				Rest                 time.Time
+				Web                  webState
+				AppActive, WebActive bool
+				AppClients           int
+			}{v, v.Cell, v.NextCell, v.EarlyStop, v.RestSince, a.c.webStatus(), appOn, webOn, clients}, nil)
 			return
 		case "esp":
 			a.mu.Lock()

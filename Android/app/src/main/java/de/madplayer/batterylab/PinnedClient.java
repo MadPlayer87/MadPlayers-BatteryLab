@@ -17,6 +17,7 @@ import javax.net.ssl.X509TrustManager;
 // Deliberately only private IPv4 addresses and the dedicated TLS port.
 // A full SHA-256 certificate pin is copied from the local BatteryLab window.
 final class PinnedClient {
+ static volatile String clientId=java.util.UUID.randomUUID().toString();
     static String host(String input) {
         String s=input.trim();
         if(s.startsWith("https://")) s=s.substring(8);
@@ -66,9 +67,10 @@ final class PinnedClient {
         c.setSSLSocketFactory(ssl.getSocketFactory());
         // Identity is the out-of-band pinned certificate, rather than a mutable DHCP IP.
         c.setHostnameVerifier((hostname,session)->{try{if(!ip.equals(hostname))return false;verify((X509Certificate)session.getPeerCertificates()[0],expected);return true;}catch(Exception e){return false;}});
-        c.setInstanceFollowRedirects(false);c.setConnectTimeout(3500);c.setReadTimeout(5500);c.setUseCaches(false);c.setRequestMethod(body==null?"GET":"POST");
+        c.setInstanceFollowRedirects(false);c.setConnectTimeout(6000);c.setReadTimeout(5500);c.setUseCaches(false);c.setRequestMethod(body==null?"GET":"POST");
         c.setRequestProperty("Authorization","Basic "+Base64.getEncoder().encodeToString((username+":"+password).getBytes(StandardCharsets.UTF_8)));
         c.setRequestProperty("Accept","application/json");
+ c.setRequestProperty("X-BatteryLab-Client",clientId);
         try{
             if(body!=null){byte[] data=body.getBytes(StandardCharsets.UTF_8);c.setDoOutput(true);c.setFixedLengthStreamingMode(data.length);c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("X-BatteryLab-Action","1");try(java.io.OutputStream out=c.getOutputStream()){out.write(data);}}
             int code=c.getResponseCode();if(code!=200){

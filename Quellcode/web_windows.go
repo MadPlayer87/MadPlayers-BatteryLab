@@ -17,14 +17,20 @@ var webControls map[int]uintptr
 var webCallback = syscall.NewCallback(webWnd)
 
 func webFile() string { return filepath.Join(dataDir(), "Web-Zugang.dpapi") }
-func loadWebConfig() webConfig {
+func storedWebConfig() (webConfig, bool) {
 	b, e := os.ReadFile(webFile())
 	if e == nil {
 		p, e := cryptCode(b, false)
 		var cfg webConfig
 		if e == nil && json.Unmarshal(p, &cfg) == nil && cfg.validate() == nil {
-			return cfg
+			return cfg, true
 		}
+	}
+	return webConfig{}, false
+}
+func loadWebConfig() webConfig {
+	if cfg, ok := storedWebConfig(); ok {
+		return cfg
 	}
 	return webConfig{User: "battery", Password: randomPassword()}
 }
@@ -120,8 +126,12 @@ func webWnd(h uintptr, m uint32, w, l uintptr) uintptr {
 			if err == nil {
 				err = mobile.start(&ctrl, cfg)
 			}
+			if err == nil {
+				err = setAccessEnabled("Web", true)
+			}
 		case 5:
 			mobile.close()
+			err = setAccessEnabled("Web", false)
 		case 7:
 			webSet(2, randomPassword())
 		case 13:

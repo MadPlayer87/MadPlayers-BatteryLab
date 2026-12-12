@@ -1,3 +1,13 @@
+# 2.7.11 – Live ESP32 diagnostics
+
+- Windows and Linux: live modeless ESP32 details, refreshed from the existing read-only polling; stale or missing values displayed as unavailable. Main controls remain available. No change to tester control or ESP32 firmware.
+
+# 2.7.10 – Live companion clients and Windows access restore
+
+- Authenticated snapshot heartbeat, 12-second expiry, unique Android installation ID.
+- Restore enabled Windows app/web access with protected stored credentials, monitoring only; explicit stop clears restore flag.
+- VPN timeout diagnostics; firmware unchanged.
+
 # 2.7.9 – Android presets and signed release
 
 - Complete LiFePO4 single-cell defaults for all three start dialogs; valid previous plans reused. Selectable and editable fields. Standard 50 A / 5 A termination and gentle 5 A / 0.5 A termination templates.

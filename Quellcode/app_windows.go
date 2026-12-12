@@ -90,11 +90,8 @@ func appRefresh() {
 		ccall(sendmsg, appControls[id], 0xcf, boolnum(on), 0)
 	}
 	appSet(5, strings.ReplaceAll(companion.info(), "\n", "\r\n"))
-	if on {
-		set(idApp, "App aktiv")
-	} else {
-		set(idApp, "App-Einstellungen")
-	}
+	set(idApp, companion.caption())
+	ccall(invalidate, controls[idApp], 0, 1)
 }
 func appWnd(h uintptr, m uint32, w, l uintptr) uintptr {
 	if v, ok := auxPaint(h, m, w, l, 3); ok {
@@ -120,13 +117,25 @@ func appWnd(h uintptr, m uint32, w, l uintptr) uintptr {
 				return 0
 			}
 			appLastLogin = cfg
+			if e := setAccessEnabled("Companion", false); e != nil {
+				themedMessage(h, e.Error(), "BatteryLab App", 0x30)
+			}
 			if e := appStoreLogin(cfg, remember); e != nil {
 				themedMessage(h, bilingual("Zugang aktiv; Passwortspeicher konnte nicht geändert werden.", "Access active; password storage could not be changed."), "BatteryLab App", 0x30)
+			} else if e := setAccessEnabled("Companion", remember); e != nil {
+				themedMessage(h, e.Error(), "BatteryLab App", 0x30)
 			}
 		case 4:
 			companion.close()
+			if e := setAccessEnabled("Companion", false); e != nil {
+				themedMessage(h, e.Error(), "BatteryLab App", 0x30)
+			}
 			ccall(sendmsg, appControls[9], 0xf1, 0, 0)
 		case 11:
+			if e := setAccessEnabled("Companion", false); e != nil {
+				themedMessage(h, e.Error(), "BatteryLab App", 0x30)
+				return 0
+			}
 			if e := appStoreLogin(appLogin{}, false); e != nil {
 				themedMessage(h, e.Error(), "BatteryLab App", 0x30)
 			} else {
@@ -150,10 +159,19 @@ func appWnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		appRefresh()
 		return 0
+	case 0x113:
+		if appWin != 0 {
+			info := strings.ReplaceAll(companion.info(), "\n", "\r\n")
+			if appGet(5) != info {
+				appSet(5, info)
+			}
+		}
+		return 0
 	case 0x10:
 		ccall(up("DestroyWindow"), h)
 		return 0
 	case 0x2:
+		ccall(up("KillTimer"), h, 1)
 		appWin = 0
 		ccall(enable, hwnd, 1)
 		ccall(up("SetForegroundWindow"), hwnd)
@@ -191,8 +209,8 @@ func showAppSettings() {
 	appChild(1, "EDIT", cfg.Password, 18, 109, 460, 28, 0x008100a0)
 	appChild(2, "BUTTON", bilingual("Neu erzeugen", "Generate"), 490, 109, 190, 28, 0x10000)
 	appChild(7, "BUTTON", bilingual("Passwort anzeigen", "Show password"), 18, 145, 250, 27, 0x10003)
-	appChild(10, "BUTTON", bilingual("Passwort sicher merken (DPAPI)", "Remember securely (DPAPI)"), 280, 145, 400, 27, 0x10003)
-	if remembered {
+	appChild(10, "BUTTON", bilingual("Passwort merken + Autostart (DPAPI)", "Remember + autostart (DPAPI)"), 280, 145, 400, 27, 0x10003)
+	if remembered || appLastLogin.User == "" {
 		ccall(sendmsg, appControls[10], 0xf1, 1, 0)
 	}
 	appChild(9, "BUTTON", bilingual("Fernsteuerung für diese Sitzung erlauben", "Allow remote control for this session"), 18, 178, 662, 28, 0x10003)
@@ -206,6 +224,7 @@ func showAppSettings() {
 	appChild(11, "BUTTON", bilingual("Gespeichertes Passwort löschen", "Forget saved password"), 18, 474, 320, 30, 0x10000)
 	appChild(6, "BUTTON", bilingual("Schließen", "Close"), 355, 474, 325, 30, 0x10000)
 	appRefresh()
+	ccall(up("SetTimer"), appWin, 1, 1000, 0)
 	themeTitle(appWin)
 	ccall(up("ShowWindow"), appWin, 5)
 	ccall(up("UpdateWindow"), appWin)

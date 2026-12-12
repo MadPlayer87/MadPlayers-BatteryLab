@@ -50,11 +50,29 @@ func (a *companionServer) close() {
 	a.user = ""
 	a.control = false
 }
+func (a *companionServer) clientCount() int {
+	if a.session == nil {
+		return 0
+	}
+	return a.session.clients.count(time.Now())
+}
+func (a *companionServer) caption() string {
+	if !a.running() {
+		if language() == "en" {
+			return "App settings"
+		}
+		return "App-Einstellungen"
+	}
+	if language() == "en" {
+		return fmt.Sprintf("App active · %d cl.", a.clientCount())
+	}
+	return fmt.Sprintf("App aktiv · %d Kl.", a.clientCount())
+}
 func (a *companionServer) info() string {
 	if !a.running() {
 		return "App-Zugang deaktiviert / App access disabled"
 	}
-	return strings.Join(a.addresses, "\n") + "\nSHA-256: " + a.fingerprint + "\nUser: " + a.user + fmt.Sprintf("\nRemote control: %t", a.control)
+	return strings.Join(a.addresses, "\n") + "\nSHA-256: " + a.fingerprint + "\nUser: " + a.user + fmt.Sprintf("\nRemote control: %t\nClients (live): %d", a.control, a.clientCount())
 }
 
 // A persistent per-installation key is kept in the user's private configuration
@@ -149,7 +167,57 @@ type companionTicket struct {
 	started, stage time.Time
 	index          int
 }
+
+const companionClientTTL = 12 * time.Second
+
+type companionClients struct {
+	mu   sync.Mutex
+	seen map[string]time.Time
+}
+
+func (s *companionClients) prune(now time.Time) {
+	for k, t := range s.seen {
+		if now.Sub(t) >= companionClientTTL {
+			delete(s.seen, k)
+		}
+	}
+}
+func (s *companionClients) touch(host, id string, now time.Time) {
+	key := "ip:" + host
+	if len(id) == 36 {
+		valid := true
+		for i, c := range id {
+			if i == 8 || i == 13 || i == 18 || i == 23 {
+				if c != '-' {
+					valid = false
+				}
+			} else if !strings.ContainsRune("0123456789abcdef", c) {
+				valid = false
+			}
+		}
+		if valid {
+			key = "id:" + id
+		}
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.prune(now)
+	if s.seen == nil {
+		s.seen = make(map[string]time.Time)
+	}
+	if _, ok := s.seen[key]; ok || len(s.seen) < 128 {
+		s.seen[key] = now
+	}
+}
+func (s *companionClients) count(now time.Time) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.prune(now)
+	return len(s.seen)
+}
+
 type companionSession struct {
+	clients companionClients
 	mu      sync.Mutex
 	closed  bool
 	control bool
@@ -337,7 +405,9 @@ func companionHandlerWithSession(c *Controller, username, password string, sessi
 		}
 		session.snapshot(c, &out)
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(out)
+		if json.NewEncoder(w).Encode(out) == nil {
+			session.clients.touch(host, r.Header.Get("X-BatteryLab-Client"), time.Now())
+		}
 	})
 }
 func (a *companionServer) start(c *Controller, password string) error {

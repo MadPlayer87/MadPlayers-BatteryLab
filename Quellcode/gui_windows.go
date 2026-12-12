@@ -278,31 +278,14 @@ func restartAllowed(v View) bool {
 	return ok && espStatusMatches(liveESP, d) && liveESP.fresh(time.Now()) && liveESP.Detailed && liveESP.State == "CONNECTED" && liveESP.Idle && v.Connected && v.Name == d.Address && !v.Running && !v.StopUnconfirmed && !v.ResetPending && v.Last != nil && idleSample(*v.Last) && time.Since(v.Last.At) <= 3*time.Second
 }
 func showESPDetails() {
-	d, ok := selectedESP()
-	if !ok {
+	if _, ok := selectedESP(); !ok {
 		alert("Kein ESP32 ausgewählt")
 		return
 	}
-	s := liveESP
-	if !espStatusMatches(s, d) {
-		s = espStatus{}
-	}
-	text := d.label() + "\n" + s.shortText(fullView.Connected, time.Now())
-	if s.fresh(time.Now()) && s.Detailed {
-		text += "\n" + wifiLabel(s)
-		text += fmt.Sprintf("\n%s: %s\n%s: %s\n%s: %d\n%s: %d\n%s: %s",
-			tr("Laufzeit"), (time.Duration(s.Uptime) * time.Second).String(),
-			tr("Letzter Heartbeat"), func() string {
-				if s.Beat < 0 {
-					return "—"
-				}
-				return fmt.Sprintf("%d ms", s.Beat)
-			}(),
-			tr("Verbindungsabbrüche"), s.Losses, tr("USB-Neuinitialisierungen"), s.Reopens,
-			tr("Letzte Statusmeldung"), s.Received.Format("15:04:05"))
-	}
-	text += "\n" + tr("Diagnosewerte seit ESP32-Start; nur Information.") + "\n\n" + bilingual("RGB-Legende (Firmware): Gelb dauerhaft = Start/Synchronisierung/Netzwerk fehlt; Rot 1 Hz = Tester fehlt oder Fehler; Grün dauerhaft = bereit; Grün 2 Hz = authentifizierter Client verbunden (auch im Leerlauf).", "RGB legend (firmware): solid yellow = startup/sync/no network; red 1 Hz = tester absent or fault; solid green = ready; green 2 Hz = authenticated client connected (including idle).")
-	showVisualChoice(hwnd, bilingual("ESP32-Status", "ESP32 status"), text, []dialogChoice{{1, "OK"}}, 1, 1, espVisual(s, time.Now(), language()))
+	showLiveVisual(hwnd, bilingual("ESP32-Status", "ESP32 status"), func() (string, dialogVisual) {
+		d, ok := selectedESP()
+		return liveESPDetails(d, ok, liveESP, fullView.Connected, restartPending(), time.Now(), language())
+	})
 }
 
 func comboIndex(id int) int     { return int(int32(ccall(sendmsg, controls[id], 0x147, 0, 0))) }
@@ -942,7 +925,7 @@ func applyMainLanguage() {
 		set(idMobile, "Web aktiv")
 	}
 	if companion.running() {
-		set(idApp, "App aktiv")
+		set(idApp, companion.caption())
 	}
 	updatePhasePicker(fullView)
 	syncMode()
@@ -963,7 +946,7 @@ var earlyDialogOpen bool
 
 func checkEarlyDialog() {
 	// The modal dialog pumps messages, including timers; guard against re-entry.
-	if earlyDialogOpen || len(dialogs) != 0 {
+	if earlyDialogOpen || modalDialogOpen() {
 		return
 	}
 	v := ctrl.view(false)
@@ -985,6 +968,19 @@ func checkEarlyDialog() {
 	}
 }
 func update() {
+	appCaption := companion.caption()
+	if get(idApp) != appCaption {
+		set(idApp, appCaption)
+		ccall(invalidate, controls[idApp], 0, 1)
+	}
+	webCaption := tr("Web-Interface")
+	if mobile.running() {
+		webCaption = tr("Web aktiv")
+	}
+	if get(idMobile) != webCaption {
+		set(idMobile, webCaption)
+		ccall(invalidate, controls[idMobile], 0, 1)
+	}
 	wasRunning := fullView.Running
 	fullView = ctrl.view(false)
 	finishESPScan()
@@ -1603,6 +1599,8 @@ func main() {
 	if _, err := ensureMeasurementDir(); err != nil {
 		alert(err.Error())
 	}
+	restoreAccess()
+	update()
 	var m msg
 	for {
 		r := int32(ccall(up("GetMessageW"), uintptr(unsafe.Pointer(&m)), 0, 0, 0))
@@ -1628,6 +1626,9 @@ func drawButton(d *drawItem) {
 	fg := ink
 	if d.ID == idStop {
 		bg = rgb(152, 46, 46)
+		fg = rgb(255, 255, 255)
+	} else if d.ID == idApp && companion.running() && companion.clientCount() > 0 {
+		bg = rgb(24, 109, 84)
 		fg = rgb(255, 255, 255)
 	} else if d.ID == idCycle {
 		bg = rgb(24, 109, 84)
