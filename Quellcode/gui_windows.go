@@ -1590,6 +1590,9 @@ func main() {
 	cellSettings = loadCells()
 	_ = ctrl.selectCell(cellSettings.Selected)
 	lastESP = loadLastESP()
+	if lastESP.Address != "" {
+		ctrl.restoreCompanionTarget(lastESP.Address, codeForESP(lastESP))
+	}
 	initControls()
 	if lastESP.Address != "" {
 		comboSelect(idTransport, 1)

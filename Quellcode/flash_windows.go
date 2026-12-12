@@ -388,6 +388,10 @@ func startFlash() {
 		flashAlert("Verbindungscode konnte nicht gesichert werden: " + e.Error())
 		return
 	}
+	if !ctrl.beginMaintenance() {
+		flashAlert("Tester inzwischen verbunden – zuerst trennen.")
+		return
+	}
 	_ = os.WriteFile(filepath.Join(dataDir(), "ESP32-IDF-Pfad.txt"), []byte(s.IDF), 0600)
 	flashLastCode = s.Code
 	flashSuccess = false
@@ -441,6 +445,7 @@ func flashTick() {
 		return
 	}
 	flashJob = nil
+	ctrl.endMaintenance()
 	setFlashBusy(false)
 	if e != nil {
 		if strings.Contains(t, "Kein Flash gestartet.") {

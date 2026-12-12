@@ -4,7 +4,7 @@
 
 **Free, open-source battery testing software for the YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.12-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
+![Version](https://img.shields.io/badge/version-2.7.13-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
 
 [🇩🇪 Deutsch](README.de.md) · [User guide (EN)](docs/en/USER-GUIDE.md) · [Firmware / flashing (EN)](docs/en/FLASH.md) · [Troubleshooting](docs/en/TROUBLESHOOTING.md) · [Support the project](SUPPORT.md)
 
@@ -38,6 +38,12 @@ These screenshots come from an actual screen recording on 8 December 2026, showi
 
 [ESP32-S3 connection overview](docs/en/CONNECTION.md)
 
+## New in 2.7.13: ESP32 connection from Android
+
+- **Connect ESP32 / Disconnect ESP32** in the Android app. The PC reconnects to its last authenticated ESP32; configure it once locally and save its pairing code on Windows if reconnecting after a program restart. No direct phone-to-ESP32 connection or automatic test start.
+- The local remote-control grant stays active across tester disconnects/reconnections. Revoke it directly in App settings. On Windows, remembering credentials + autostart also restores an explicitly saved grant; Linux keeps the grant for the running service. Stopping app access revokes it.
+- Disconnect is blocked while a test or CLEAR is pending; STOP and verify idle first. Old command tokens are invalidated on link changes. Firmware remains **2.7.12**. Update PC and signed APK together; device validation pending.
+
 ## New in 2.7.12: ESP32 diagnostics and Android branding
 
 - Main Windows window: dedicated live status line for heartbeat, uptime, connection drops, USB reopens and firmware comparison, including on narrow windows. Linux status and live dialog show the firmware too.
@@ -51,13 +57,13 @@ These screenshots come from an actual screen recording on 8 December 2026, showi
 ## New in 2.7.10: Live clients and Windows access restore
 
 - Live app client count based on successful authenticated snapshots in the last 12 seconds.
-- Windows restores enabled app/web access using DPAPI-stored credentials in monitoring mode at startup. Remote control still requires local session authorization. Remember app password + autostart to restore. Explicit stop disables restore. Enable access once after upgrading.
+- Windows restores enabled app/web access using DPAPI-stored credentials in monitoring mode at startup. At that version remote control still required local session authorization (changed in 2.7.13). Remember app password + autostart to restore. Explicit stop disables restore. Enable access once after upgrading.
 - VPN: use reachable PC LAN IP, TCP 8766 (app) or 8765 (web); no internet port forwarding. Linux credentials remain in memory.
 
 ## New in 2.7.9: Android remote control and presets
 
 - Native Android app (Android 8+) over pinned HTTPS (TCP 8766). Live readings, power, phase Ah/Wh, ETA, graph and cycle results. Connect to the PC, not directly to the ESP32.
-- Optional PC-authorized control of the connected tester: cycle, charge, discharge, test parameters, CLEAR before start, STOP and skip rest. PC/controller checks and CLEAR acknowledgement remain mandatory. No remote firmware, transport changes or early-stop continuation; those remain local. Control is revoked on tester reconnection. Phone commands are never automatically repeated.
+- Optional PC-authorized control of the connected tester: cycle, charge, discharge, test parameters, CLEAR before start, STOP and skip rest. PC/controller checks and CLEAR acknowledgement remain mandatory. No remote firmware, transport changes or early-stop continuation; those remain local. At that version control was revoked on tester reconnection (changed in 2.7.13). Phone commands are never automatically repeated.
 - Choose your own username and password (12–128 UTF-8 bytes), reveal or hide the password. Optional protected storage on Windows (DPAPI) and Android (Android Keystore); Linux keeps the password in the running process only. The app listener remains disabled by default after PC restart.
 - LiFePO₄ single-cell presets: 3.65 V charge, 2.50 V discharge, 50 A charge/discharge and 5 A termination. Gentle preset: 5 A and 0.5 A termination. Every value is selectable and editable; valid previous plans are reused. 50 A is not a universal safe limit.
 - Public APK signed with a persistent maintainer key. A previous debug installation may require one final uninstall; subsequent updates with the same key and increasing versionCode retain app data.
@@ -65,8 +71,8 @@ These screenshots come from an actual screen recording on 8 December 2026, showi
 
 ## Download and start
 
-1. Open **Releases** in this repository and download `MadPlayers_BatteryLab_2.7.12.exe` and `SHA256SUMS.txt`.
-2. Save the EXE to a writable folder such as `D:\BatteryLab`. Verify the SHA-256 hash against the release checksum (`Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.12.exe`). The supplied binary is **unsigned**; a hash is not a trusted digital signature.
+1. Open **Releases** in this repository and download `MadPlayers_BatteryLab_2.7.13.exe` and `SHA256SUMS.txt`.
+2. Save the EXE to a writable folder such as `D:\BatteryLab`. Verify the SHA-256 hash against the release checksum (`Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.13.exe`). The supplied binary is **unsigned**; a hash is not a trusted digital signature.
 3. Open BatteryLab. Try **Cycle demo** without connecting any battery first. Choose English or German in the header.
 4. For direct USB, choose **USB / COM** and the tester's CH340 COM port. Close the vendor software before connecting. For remote use, follow the [firmware guide](docs/en/FLASH.md).
 

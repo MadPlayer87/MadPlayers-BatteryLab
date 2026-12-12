@@ -30,7 +30,7 @@ func setAccessEnabled(name string, on bool) error {
 func restoreAccess() {
 	if accessEnabled("Companion") {
 		if cfg, ok := appStoredLogin(); ok {
-			if e := companion.startConfig(&ctrl, cfg.User, cfg.Password, false); e != nil {
+			if e := companion.startConfig(&ctrl, cfg.User, cfg.Password, accessEnabled("Companion-control")); e != nil {
 				alert(fmt.Sprintf("App-Autostart: %v", e))
 			}
 		} else {

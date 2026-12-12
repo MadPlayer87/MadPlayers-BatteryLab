@@ -82,10 +82,13 @@ func appGet(id int) string {
 func appSet(id int, s string) { ccall(settext, appControls[id], ptr(s)) }
 func appRefresh() {
 	on := companion.running()
-	for _, id := range []int{2, 3, 9, 10} {
+	for _, id := range []int{2, 3, 10} {
 		ccall(enable, appControls[id], boolnum(!on))
 	}
 	ccall(enable, appControls[4], boolnum(on))
+	if on {
+		ccall(sendmsg, appControls[9], 0xf1, boolnum(companion.control), 0)
+	}
 	for _, id := range []int{1, 8} {
 		ccall(sendmsg, appControls[id], 0xcf, boolnum(on), 0)
 	}
@@ -109,7 +112,7 @@ func appWnd(h uintptr, m uint32, w, l uintptr) uintptr {
 			cfg := appLogin{User: appGet(8), Password: appGet(1)}
 			control := ccall(sendmsg, appControls[9], 0xf0, 0, 0) == 1
 			remember := ccall(sendmsg, appControls[10], 0xf0, 0, 0) == 1
-			if control && themedMessage(h, bilingual("Fernsteuerung für diese Sitzung aktivieren? Das Handy kann Messungen starten, stoppen, CLEAR und Ruhepausen auslösen. Zelltyp, Grenzwerte, Verkabelung und unabhängige Schutzabschaltung vor Ort prüfen. Gerät beaufsichtigen. Keine Portfreigabe.", "Enable remote control for this session? The phone can start/stop tests, CLEAR and skip rests. Check cell, limits, wiring and independent protective cutoff on site. Supervise the device. No port forwarding."), "BatteryLab App", 0x134) != 6 {
+			if control && themedMessage(h, bilingual("Fernsteuerung bis zum Widerruf aktivieren? Das Handy kann Messungen starten, stoppen, CLEAR und Ruhepausen auslösen. Zelltyp, Grenzwerte, Verkabelung und unabhängige Schutzabschaltung vor Ort prüfen. Gerät beaufsichtigen. Keine Portfreigabe.", "Enable remote control until revoked? The phone can start/stop tests, CLEAR and skip rests. Check cell, limits, wiring and independent protective cutoff on site. Supervise the device. No port forwarding."), "BatteryLab App", 0x134) != 6 {
 				return 0
 			}
 			if e := companion.startConfig(&ctrl, cfg.User, cfg.Password, control); e != nil {
@@ -117,21 +120,54 @@ func appWnd(h uintptr, m uint32, w, l uintptr) uintptr {
 				return 0
 			}
 			appLastLogin = cfg
+			if e := setAccessEnabled("Companion-control", false); e != nil {
+				themedMessage(h, e.Error(), "BatteryLab App", 0x30)
+			}
 			if e := setAccessEnabled("Companion", false); e != nil {
 				themedMessage(h, e.Error(), "BatteryLab App", 0x30)
 			}
 			if e := appStoreLogin(cfg, remember); e != nil {
 				themedMessage(h, bilingual("Zugang aktiv; Passwortspeicher konnte nicht geändert werden.", "Access active; password storage could not be changed."), "BatteryLab App", 0x30)
+			} else if e := setAccessEnabled("Companion-control", remember && control); e != nil {
+				themedMessage(h, e.Error(), "BatteryLab App", 0x30)
 			} else if e := setAccessEnabled("Companion", remember); e != nil {
 				themedMessage(h, e.Error(), "BatteryLab App", 0x30)
 			}
+		case 9:
+			if companion.running() {
+				control := ccall(sendmsg, appControls[9], 0xf0, 0, 0) == 1
+				if control && themedMessage(h, bilingual("Fernsteuerung bis zum Widerruf aktivieren? Auch bei späteren Verbindungen gelten die Start- und Sicherheitsprüfungen. Gerät beaufsichtigen. Keine Portfreigabe.", "Enable remote control until revoked? Start and safety checks still apply to later connections. Supervise the device. No port forwarding."), "BatteryLab App", 0x134) != 6 {
+					appRefresh()
+					return 0
+				}
+				if !control {
+					companion.setControl(false)
+				}
+				if e := setAccessEnabled("Companion-control", control && accessEnabled("Companion")); e != nil {
+					companion.setControl(false)
+					_ = setAccessEnabled("Companion", false)
+					themedMessage(h, e.Error(), "BatteryLab App", 0x30)
+				} else {
+					companion.setControl(control)
+				}
+			}
 		case 4:
 			companion.close()
+			if e := setAccessEnabled("Companion-control", false); e != nil {
+				themedMessage(h, e.Error(), "BatteryLab App", 0x30)
+			}
 			if e := setAccessEnabled("Companion", false); e != nil {
 				themedMessage(h, e.Error(), "BatteryLab App", 0x30)
 			}
 			ccall(sendmsg, appControls[9], 0xf1, 0, 0)
 		case 11:
+			if e := setAccessEnabled("Companion-control", false); e != nil {
+				themedMessage(h, e.Error(), "BatteryLab App", 0x30)
+				return 0
+			}
+			if companion.running() {
+				companion.setControl(false)
+			}
 			if e := setAccessEnabled("Companion", false); e != nil {
 				themedMessage(h, e.Error(), "BatteryLab App", 0x30)
 				return 0
@@ -213,7 +249,7 @@ func showAppSettings() {
 	if remembered || appLastLogin.User == "" {
 		ccall(sendmsg, appControls[10], 0xf1, 1, 0)
 	}
-	appChild(9, "BUTTON", bilingual("Fernsteuerung für diese Sitzung erlauben", "Allow remote control for this session"), 18, 178, 662, 28, 0x10003)
+	appChild(9, "BUTTON", bilingual("Fernsteuerung bis zum Widerruf erlauben", "Allow remote control until revoked"), 18, 178, 662, 28, 0x10003)
 	if companion.running() && companion.control {
 		ccall(sendmsg, appControls[9], 0xf1, 1, 0)
 	}

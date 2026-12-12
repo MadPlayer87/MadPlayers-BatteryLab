@@ -27,31 +27,35 @@ type pendingClearStart struct {
 }
 
 type Controller struct {
-	clearStart           *pendingClearStart
-	nextCell, testCell   CellSetup
-	webControl           bool
-	webArm               *webApproval
-	mu                   sync.Mutex
-	p                    transport
-	remoteMode           int
-	name, note, path     string
-	last                 *Sample
-	e                    Engine
-	f                    *os.File
-	csv                  *csv.Writer
-	demo                 bool
-	monitor              []Point
-	monitorAt            time.Time
-	stopUnconfirmed      bool
-	stopIdle             int
-	liveReset            bool
-	resetPending         bool
-	resetAt              time.Time
-	clearIdle            int
-	clearTrace           string
-	monitorAh, monitorWh float64
-	monitorPrev          *Sample
-	monitorMode          byte
+	clearStart                      *pendingClearStart
+	nextCell, testCell              CellSetup
+	webControl                      bool
+	webArm                          *webApproval
+	mu                              sync.Mutex
+	p                               transport
+	remoteMode                      int
+	companionAddress, companionCode string // PC-selected authenticated ESP32 only; never exported
+	connectionEpoch                 uint64
+	maintenance                     bool
+	reconnectAfter                  time.Time
+	name, note, path                string
+	last                            *Sample
+	e                               Engine
+	f                               *os.File
+	csv                             *csv.Writer
+	demo                            bool
+	monitor                         []Point
+	monitorAt                       time.Time
+	stopUnconfirmed                 bool
+	stopIdle                        int
+	liveReset                       bool
+	resetPending                    bool
+	resetAt                         time.Time
+	clearIdle                       int
+	clearTrace                      string
+	monitorAh, monitorWh            float64
+	monitorPrev                     *Sample
+	monitorMode                     byte
 }
 
 func (c *Controller) send(b []byte) error {
@@ -109,9 +113,17 @@ func (c *Controller) connectMode(name string, mode int) error {
 func (c *Controller) connectWithCode(name string, mode int, code string) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	return c.connectLocked(name, mode, code)
+}
+
+func (c *Controller) connectLocked(name string, mode int, code string) error {
 	if c.p != nil {
 		return fmt.Errorf("Bereits verbunden")
 	}
+	if c.maintenance {
+		return fmt.Errorf("Firmware-Flash läuft / Firmware update in progress")
+	}
+	c.connectionEpoch++
 	var p transport
 	var err error
 	if mode == 0 {
@@ -148,11 +160,19 @@ func (c *Controller) connectWithCode(name string, mode int, code string) error {
 		c.p = nil
 		return err
 	}
+	if mode == 1 && validPairCode(code) {
+		if address, e := normalizeESPAddress(name); e == nil {
+			c.companionAddress, c.companionCode = address, code
+		}
+	} else {
+		c.companionAddress, c.companionCode = "", ""
+	}
 	go c.read(p)
 	return nil
 }
 func (c *Controller) disconnect() { c.mu.Lock(); defer c.mu.Unlock(); c.disconnectLocked() }
 func (c *Controller) disconnectLocked() {
+	c.connectionEpoch++
 	c.webArm = nil
 	if c.p != nil {
 		if c.e.Running {
@@ -632,6 +652,9 @@ func (c *Controller) view(graph bool) View { return c.viewPhase(graph, -1) }
 func (c *Controller) viewPhase(graph bool, phase int) View {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	return c.viewPhaseLocked(graph, phase)
+}
+func (c *Controller) viewPhaseLocked(graph bool, phase int) View {
 	v := View{Connected: c.p != nil, Running: c.e.Running, Demo: c.demo, StopUnconfirmed: c.stopUnconfirmed, RemoteMode: c.remoteMode, Name: c.name, Note: c.note, Path: c.path, State: c.e.State, Last: c.last, Results: append([]Result{}, c.e.Results...), Phases: append([]Phase{}, c.e.Phases...), Index: c.e.Index, Ah: c.e.Ah, Wh: c.e.Wh}
 	v.Cell, v.NextCell = c.testCell, c.nextCell
 	if c.e.Running && c.e.State == earlyDecisionState && c.e.EarlyStop != nil {
@@ -840,6 +863,7 @@ func (c *Controller) restartESP() error {
 	}
 	_ = p.closeAfterRestart()
 	c.p = nil
+	c.reconnectAfter = time.Now().Add(60 * time.Second)
 	c.disconnectLocked()
 	c.note = "ESP32-Neustart angefordert – Status abwarten"
 	return nil

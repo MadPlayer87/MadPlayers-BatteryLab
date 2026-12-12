@@ -118,9 +118,13 @@ func (a *linuxApp) startFlash(q linuxReq) error {
 	if e = s.validate(); e != nil {
 		return e
 	}
+	if !a.c.beginMaintenance() {
+		return fmt.Errorf("Tester inzwischen verbunden – zuerst trennen")
+	}
 	a.flashMu.Lock()
 	if a.flashBusy {
 		a.flashMu.Unlock()
+		a.c.endMaintenance()
 		return fmt.Errorf("Flash läuft bereits")
 	}
 	a.flashBusy = true
@@ -130,6 +134,7 @@ func (a *linuxApp) startFlash(q linuxReq) error {
 	go func() {
 		var err error
 		defer func() {
+			a.c.endMaintenance()
 			a.flashMu.Lock()
 			a.flashBusy = false
 			if err != nil {
@@ -347,6 +352,12 @@ func (a *linuxApp) action(q linuxReq) (any, error) {
 		}
 		a.appUser, a.appPassword = q.User, q.Password
 		return a.companion.info(), nil
+	case "appcontrol":
+		if !a.companion.running() || (q.Control && !q.Confirm) {
+			return nil, fmt.Errorf("Lokale Fernsteuerungsfreigabe erforderlich")
+		}
+		a.companion.setControl(q.Control)
+		return nil, nil
 	case "appstop":
 		a.companion.close()
 		return nil, nil

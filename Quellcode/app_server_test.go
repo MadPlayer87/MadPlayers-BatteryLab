@@ -74,7 +74,7 @@ func TestCompanionRemoteControl(t *testing.T) {
 	testDir(t)
 	c := testResetController()
 	c.add(zeroSample())
-	s := &companionSession{control: true, port: c.p}
+	s := &companionSession{control: true}
 	h := companionHandlerWithSession(c, "operator", "custom-password-123", s)
 	req := func(method, path, body, user, password, origin string, header bool) *httptest.ResponseRecorder {
 		r := httptest.NewRequest(method, path, strings.NewReader(body))
@@ -173,7 +173,7 @@ func TestCompanionRejectsStaleAndUnsafeStart(t *testing.T) {
 	testDir(t)
 	c := testResetController()
 	c.add(zeroSample())
-	s := &companionSession{control: true, port: c.p}
+	s := &companionSession{control: true}
 	var v companionSnapshot
 	s.snapshot(c, &v)
 	q := companionCommand{Action: "start", Mode: "cycle", Token: v.Token, Confirm: true, Plan: Plan{50, 3.65, 5, 50, 2.5, 5, 48, 1}}
@@ -203,7 +203,7 @@ func TestCompanionRejectsStaleAndUnsafeStart(t *testing.T) {
 	}
 	v = companionSnapshot{}
 	s.snapshot(c, &v)
-	if v.Control {
-		t.Fatal("must reauthorize at PC")
+	if !v.Control || v.Token == q.Token {
+		t.Fatal("grant must survive connection change with a new ticket")
 	}
 }

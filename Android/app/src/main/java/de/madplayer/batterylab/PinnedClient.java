@@ -67,7 +67,7 @@ final class PinnedClient {
         c.setSSLSocketFactory(ssl.getSocketFactory());
         // Identity is the out-of-band pinned certificate, rather than a mutable DHCP IP.
         c.setHostnameVerifier((hostname,session)->{try{if(!ip.equals(hostname))return false;verify((X509Certificate)session.getPeerCertificates()[0],expected);return true;}catch(Exception e){return false;}});
-        c.setInstanceFollowRedirects(false);c.setConnectTimeout(6000);c.setReadTimeout(5500);c.setUseCaches(false);c.setRequestMethod(body==null?"GET":"POST");
+        c.setInstanceFollowRedirects(false);c.setConnectTimeout(6000);c.setReadTimeout(body==null?5500:12000);c.setUseCaches(false);c.setRequestMethod(body==null?"GET":"POST");
         c.setRequestProperty("Authorization","Basic "+Base64.getEncoder().encodeToString((username+":"+password).getBytes(StandardCharsets.UTF_8)));
         c.setRequestProperty("Accept","application/json");
  c.setRequestProperty("X-BatteryLab-Client",clientId);

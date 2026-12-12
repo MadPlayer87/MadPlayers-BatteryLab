@@ -1,3 +1,10 @@
+# 2.7.13 – ESP32 connection from Android and retained remote grant
+
+- Authenticated Android clients can connect the ESP32 last configured on the PC, or disconnect after stopping the test. The PC retains its transport and pairing code; neither can be supplied by the app. No automatic test starts.
+- Local remote-control grant survives tester disconnect/reconnect. Windows can retain the grant across PC application restarts when DPAPI login and autostart are enabled; revoke it directly in App settings. Stopping app access revokes the grant. Linux retains it in the current process.
+- Connection epochs invalidate old command tickets. Fresh idle/plan/CLEAR safeguards remain; remote connection is blocked during firmware programming. Firmware stays at 2.7.12. Android application ID and permanent signing key unchanged.
+- Requires matching PC and APK versions and a supervised device test.
+
 # 2.7.12 – ESP32 diagnostics and Android branding
 
 - Restore heartbeat, uptime, connection losses and USB reopens at all supported Windows widths; display live firmware version and bundled target in Windows/Linux and the live diagnostics dialog.
