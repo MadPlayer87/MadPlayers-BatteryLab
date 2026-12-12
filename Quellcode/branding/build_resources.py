@@ -1,8 +1,11 @@
 """Generate multi-resolution Windows icon and AMD64 COFF resource object. Python + Pillow."""
 from pathlib import Path
+import re
 from struct import pack, unpack_from, pack_into
 from PIL import Image
 P=Path(__file__).resolve().parent
+appver=re.search(r'^const appVersion = "([0-9]+\.[0-9]+\.[0-9]+)"$', (P.parent/'support.go').read_text(), re.M).group(1)
+major,minor,patch=map(int,appver.split('.'))
 sizes=(16,24,32,48,64,128,256)
 icon=Image.open(P/'icon.png').convert('RGBA')
 # 32-bit DIBs with a DWORD-aligned 1-bit AND transparency mask.
@@ -24,13 +27,13 @@ def block(key,value=b'',children=b'',text=False):
     b=align(head+value)+children
     return pack('<H',len(b))+b[2:]
 def string(k,v): return align(block(k,(v+'\0').encode('utf-16le'),text=True))
-strings={'CompanyName':'MadPlayer','FileDescription':'MadPlayer’s BatteryLab – Battery Tester Suite','FileVersion':'2.7.3.0','InternalName':'BatteryLab','OriginalFilename':'MadPlayers_BatteryLab_2.7.3.exe','ProductName':'MadPlayer’s BatteryLab','ProductVersion':'2.7.3','LegalCopyright':'MadPlayer’s BatteryLab'}
+strings={'CompanyName':'MadPlayer','FileDescription':'MadPlayer’s BatteryLab – Battery Tester Suite','FileVersion':appver+'.0','InternalName':'BatteryLab','OriginalFilename':f'MadPlayers_BatteryLab_{appver}.exe','ProductName':'MadPlayer’s BatteryLab','ProductVersion':appver,'LegalCopyright':'MadPlayer’s BatteryLab'}
 sv=block('StringFileInfo',children=block('040704B0',children=b''.join(string(k,v) for k,v in strings.items()),text=True),text=True)
 var=block('VarFileInfo',children=block('Translation',pack('<HH',0x407,1200)),text=True)
-fixed=pack('<13I',0xFEEF04BD,0x10000,0x20007,0x30000,0x20007,0x30000,0x3f,0,0x40004,1,0,0,0)
+fixed=pack('<13I',0xFEEF04BD,0x10000,(major<<16)|minor,patch<<16,(major<<16)|minor,patch<<16,0x3f,0,0x40004,1,0,0,0)
 version=block('VS_VERSION_INFO',fixed,align(sv)+align(var))
 manifest='''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0"><assemblyIdentity type="win32" name="MadPlayer.BatteryLab" version="2.7.3.0" processorArchitecture="amd64"/><description>MadPlayer’s BatteryLab</description><trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges><requestedExecutionLevel level="asInvoker" uiAccess="false"/></requestedPrivileges></security></trustInfo><compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1"><application><supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"/></application></compatibility></assembly>'''.encode("utf-8")
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0"><assemblyIdentity type="win32" name="MadPlayer.BatteryLab" version="APP_VERSION.0" processorArchitecture="amd64"/><description>MadPlayer’s BatteryLab</description><trustInfo xmlns="urn:schemas-microsoft-com:asm.v3"><security><requestedPrivileges><requestedExecutionLevel level="asInvoker" uiAccess="false"/></requestedPrivileges></security></trustInfo><compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1"><application><supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"/></application></compatibility></assembly>'''.replace('APP_VERSION',appver).encode("utf-8")
 # IMAGE_RESOURCE_DIRECTORY hierarchy: type / integer ID / language / data.
 tree={3:{k:{0x407:v} for k,v in entries.items()},14:{101:{0x407:bytes(grp)}},16:{1:{0x407:version}},24:{1:{0x407:manifest}}}
 buf=bytearray(); leaves=[]; relocs=[]

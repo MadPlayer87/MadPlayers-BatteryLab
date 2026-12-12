@@ -4,7 +4,7 @@
 
 **Free, open-source battery testing software for the YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.7-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
+![Version](https://img.shields.io/badge/version-2.7.8-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
 
 [🇩🇪 Deutsch](README.de.md) · [User guide (EN)](docs/en/USER-GUIDE.md) · [Firmware / flashing (EN)](docs/en/FLASH.md) · [Troubleshooting](docs/en/TROUBLESHOOTING.md) · [Support the project](SUPPORT.md)
 
@@ -38,17 +38,17 @@ These screenshots come from an actual screen recording on 8 December 2026, showi
 
 [ESP32-S3 connection overview](docs/en/CONNECTION.md)
 
-## New in 2.7.7: Android companion and AppImage builds
+## New in 2.7.8: Android remote control (test version)
 
-- **App settings** in the Windows and Linux headers: separate HTTPS service (TCP 8766), disabled by default, individual password and full SHA-256 certificate fingerprint.
-- Native Android app source (Android 8+): live readings, phase counters, ETA, dynamic chart and cycle results. The app connects to the PC, never directly to the ESP32. Read-only; no control commands. Closing the phone app or phone Wi-Fi roaming does not intentionally stop the PC test. A PC-to-ESP32 link loss still invokes the existing safety rules. [Android guide](Android/README.md).
-- Prepared Linux AppDirs for x86-64 and ARM64, official AppImage build script and CI. [AppImage guide](docs/APPIMAGE.md).
-- Windows and Linux binaries built. Actual APK and AppImages not built here because SDK/appimagetool are unavailable; GitHub Actions prepared but not run. Android device and Windows GUI validation outstanding. Firmware unchanged.
+- Native Android app (Android 8+) over pinned HTTPS (TCP 8766). Live readings, power, phase Ah/Wh, ETA, graph and cycle results. Connect to the PC, not directly to the ESP32.
+- Optional PC-authorized control of the connected tester: cycle, charge, discharge, test parameters, CLEAR before start, STOP and skip rest. PC/controller checks and CLEAR acknowledgement remain mandatory. No remote firmware, transport changes or early-stop continuation; those remain local. Control is revoked on tester reconnection. Phone commands are never automatically repeated.
+- Choose your own username and password (12–128 UTF-8 bytes), reveal or hide the password. Optional protected storage on Windows (DPAPI) and Android (Android Keystore); Linux keeps the password in the running process only. The app listener remains disabled by default after PC restart.
+- Linux AppImages for x86-64 and ARM64. The 2.7.7 CI built APK and AppImages successfully; the 2.7.8 Android device and hardware control validation is still pending. Firmware unchanged. [Android guide](Android/README.md) · [AppImage guide](docs/APPIMAGE.md).
 
 ## Download and start
 
-1. Open **Releases** in this repository and download `MadPlayers_BatteryLab_2.7.7.exe` and `SHA256SUMS.txt`.
-2. Save the EXE to a writable folder such as `D:\BatteryLab`. Verify the SHA-256 hash against the release checksum (`Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.7.exe`). The supplied binary is **unsigned**; a hash is not a trusted digital signature.
+1. Open **Releases** in this repository and download `MadPlayers_BatteryLab_2.7.8.exe` and `SHA256SUMS.txt`.
+2. Save the EXE to a writable folder such as `D:\BatteryLab`. Verify the SHA-256 hash against the release checksum (`Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.8.exe`). The supplied binary is **unsigned**; a hash is not a trusted digital signature.
 3. Open BatteryLab. Try **Cycle demo** without connecting any battery first. Choose English or German in the header.
 4. For direct USB, choose **USB / COM** and the tester's CH340 COM port. Close the vendor software before connecting. For remote use, follow the [firmware guide](docs/en/FLASH.md).
 

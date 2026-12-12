@@ -12,6 +12,6 @@ Report suspected vulnerabilities privately through GitHub's **Report a vulnerabi
 
 Deutsch: Sicherheitsprobleme bitte vertraulich melden. Keine Zugangsdaten, privaten Messprotokolle oder personalisierten Firmware-Dateien veröffentlichen. Das Web-Interface nicht per Router-Portfreigabe ins Internet stellen.
 
-## Android companion (2.7.7)
+## Android companion (2.7.8 test)
 
-Separate read-only HTTPS listener on TCP 8766, disabled by default. Full SHA-256 certificate pin copied from the local PC settings; private IPv4 only in Android; strong session-only password. No commands or ESP32 session. Keep the port in a trusted LAN/VPN, never forward to the public Internet. Keep `Companion-identity.pem` private and never publish passwords. The phone display is not a hardware safety device.
+Separate HTTPS listener on TCP 8766, disabled by default. Full SHA-256 certificate pin copied from the local PC settings. Private IPv4 only; custom username and strong password (12–128 UTF-8 bytes). Local explicit opt-in binds remote control to the current tester connection; controller checks still apply to every start/CLEAR/skip. Single-use command capabilities prevent replay; a lost response must be verified before sending another command. The phone cannot flash firmware, change the tester transport or override an unusual early stop. No automatic test restart. Password storage is optional and protected by DPAPI (Windows) or Android Keystore (Android); Linux retains credentials only in process memory. Keep the port in a trusted LAN/VPN; never forward to the public Internet. Keep `Companion-identity.pem` private and never publish passwords. Phone STOP is not an emergency stop; inspect the device and use independent hardware protection.

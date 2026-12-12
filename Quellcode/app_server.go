@@ -12,37 +12,49 @@ import (
 	"encoding/json"
 	"encoding/pem"
 	"fmt"
+	"io"
 	"math/big"
 	"net"
 	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 )
 
 const appPort = "8766"
 
 type companionServer struct {
-	srv         *http.Server
-	addresses   []string
-	fingerprint string
+	srv            *http.Server
+	addresses      []string
+	fingerprint    string
+	session        *companionSession
+	user, password string
+	control        bool
 }
 
 func (a *companionServer) running() bool { return a.srv != nil }
 func (a *companionServer) close() {
+	if a.session != nil {
+		a.session.close()
+		a.session = nil
+	}
 	if a.srv != nil {
 		_ = a.srv.Close()
 		a.srv = nil
 	}
 	a.addresses = nil
 	a.fingerprint = ""
+	a.password = ""
+	a.user = ""
+	a.control = false
 }
 func (a *companionServer) info() string {
 	if !a.running() {
 		return "App-Zugang deaktiviert / App access disabled"
 	}
-	return strings.Join(a.addresses, "\n") + "\nSHA-256: " + a.fingerprint
+	return strings.Join(a.addresses, "\n") + "\nSHA-256: " + a.fingerprint + "\nUser: " + a.user + fmt.Sprintf("\nRemote control: %t", a.control)
 }
 
 // A persistent per-installation key is kept in the user's private configuration
@@ -107,23 +119,153 @@ func companionIdentity(dir string) (tls.Certificate, string, error) {
 	return cert, hex.EncodeToString(sum[:]), nil
 }
 
-// No controller mutation or web control API is reachable through this listener.
+// Dedicated authenticated companion API. No raw tester commands, firmware or credentials.
 // Return a deliberately limited snapshot; no raw frames, file paths or credentials.
 type companionSnapshot struct {
-	Version                                   string
-	Connected, Running, Demo, StopUnconfirmed bool
-	State                                     string
-	Voltage, Current                          *float64
-	Ah, Wh                                    float64
-	SampleAt                                  time.Time
-	Points                                    []Point
-	Axes                                      GraphAxes
-	ETA                                       PhaseETA
-	Results                                   []Result
+	Version                                       string
+	Connected, Running, Demo, StopUnconfirmed     bool
+	State                                         string
+	Voltage, Current                              *float64
+	Ah, Wh                                        float64
+	SampleAt                                      time.Time
+	Points                                        []Point
+	Axes                                          GraphAxes
+	ETA                                           PhaseETA
+	Results                                       []Result
+	Control, CanStart, CanStop, CanClear, CanSkip bool
+	Token                                         string
+	Plan                                          Plan
+	Phases                                        []Phase
+	Index                                         int
+	ResetPending                                  bool
 }
 
+// A capability is short lived, single use and bound to the exact controller
+// connection and phase observed by the phone. Commands are never retried.
+type companionTicket struct {
+	token          string
+	until          time.Time
+	p              transport
+	started, stage time.Time
+	index          int
+}
+type companionSession struct {
+	mu      sync.Mutex
+	closed  bool
+	control bool
+	port    transport
+	ticket  companionTicket
+}
+
+func (s *companionSession) close() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.closed = true
+	s.ticket = companionTicket{}
+}
+func (s *companionSession) snapshot(c *Controller, out *companionSnapshot) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed {
+		return
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	out.Plan, out.Index, out.ResetPending = c.e.Plan, c.e.Index, c.resetPending
+	if !s.control {
+		return
+	}
+	if c.p == nil || c.p != s.port {
+		// A new physical/transport connection requires local authorization again.
+		s.control = false
+		s.ticket = companionTicket{}
+		return
+	}
+	out.Control = true
+	out.CanStart = c.webReadyLocked() && c.remoteMode != 2
+	out.CanClear = out.CanStart
+	out.CanStop = c.p != nil
+	out.CanSkip = c.p != nil && c.remoteMode != 2 && c.e.Running && c.e.State == "Ruhepause" && !c.resetPending && !c.stopUnconfirmed && c.last != nil && idleSample(*c.last) && time.Since(c.last.At) >= 0 && time.Since(c.last.At) <= 5*time.Second
+	if c.p == nil {
+		s.ticket = companionTicket{}
+		return
+	}
+	// Retain a token across polling only for the same connection/phase.
+	t := s.ticket
+	if t.token == "" || time.Now().After(t.until) || t.p != c.p || !t.started.Equal(c.e.Started) || !t.stage.Equal(c.e.StageAt) || t.index != c.e.Index {
+		var b [32]byte
+		if _, err := rand.Read(b[:]); err != nil {
+			s.ticket = companionTicket{}
+			return
+		}
+		t = companionTicket{hex.EncodeToString(b[:]), time.Now().Add(5 * time.Minute), c.p, c.e.Started, c.e.StageAt, c.e.Index}
+		s.ticket = t
+	}
+	out.Token = t.token
+}
+
+type companionCommand struct {
+	Action, Token, Mode string
+	Plan                Plan
+	Confirm, Clear      bool
+}
+
+func (s *companionSession) action(c *Controller, q companionCommand) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed || !s.control {
+		return fmt.Errorf("Fernsteuerung am PC deaktiviert / Remote control disabled")
+	}
+	if !q.Confirm {
+		return fmt.Errorf("Bestätigung erforderlich / Confirmation required")
+	}
+	t := s.ticket
+	if t.token == "" || !equalSecret(t.token, q.Token) || time.Now().After(t.until) {
+		return fmt.Errorf("Freigabe abgelaufen – Daten aktualisieren / Refresh and confirm again")
+	}
+	s.ticket = companionTicket{} // consume before any command, even when rejected
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.p == nil || t.p != c.p || c.p != s.port {
+		s.control = false
+		return fmt.Errorf("Verbindung geändert / Connection changed")
+	}
+	if q.Action != "stop" && (!t.started.Equal(c.e.Started) || !t.stage.Equal(c.e.StageAt) || t.index != c.e.Index) {
+		return fmt.Errorf("Testzustand geändert / Test state changed")
+	}
+	switch q.Action {
+	case "stop":
+		return c.stopLocked()
+	case "clear":
+		if !c.webReadyLocked() || c.remoteMode == 2 {
+			return fmt.Errorf("Frischer Stillstand erforderlich / Fresh idle data required")
+		}
+		return c.resetLocked()
+	case "start":
+		if q.Mode != "cycle" && q.Mode != "charge" && q.Mode != "discharge" {
+			return fmt.Errorf("Ungültiger Modus / Invalid mode")
+		}
+		if !c.webReadyLocked() || c.remoteMode == 2 {
+			return fmt.Errorf("Frischer Stillstand erforderlich / Fresh idle data required")
+		}
+		if err := q.Plan.validate(c.last.Product); err != nil {
+			return err
+		}
+		c.webArm = nil
+		return c.startWithClearLocked(q.Plan, q.Mode, q.Clear)
+	case "skip":
+		if c.remoteMode == 2 {
+			return fmt.Errorf("Raw TCP: monitoring only")
+		}
+		return c.skipRestLocked(t.index, t.stage)
+	default:
+		return fmt.Errorf("Unbekannte Aktion / Unknown action")
+	}
+}
 func companionHandler(c *Controller, password string) http.Handler {
-	// Bound concurrent snapshot work, including failed authentication.
+	return companionHandlerWithSession(c, "battery", password, &companionSession{})
+}
+func companionHandlerWithSession(c *Controller, username, password string, session *companionSession) http.Handler {
 	slots := make(chan struct{}, 4)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -137,12 +279,10 @@ func companionHandler(c *Controller, password string) http.Handler {
 			http.Error(w, "TLS required", 403)
 			return
 		}
-		if r.Method != http.MethodGet {
-			http.Error(w, "Read only", 405)
-			return
-		}
-		if r.URL.Path != "/api/app/v1/snapshot" {
-			http.NotFound(w, r)
+		snapshot := r.URL.Path == "/api/app/v1/snapshot" && r.Method == http.MethodGet
+		action := r.URL.Path == "/api/app/v1/action" && r.Method == http.MethodPost
+		if !snapshot && !action {
+			http.Error(w, "Method or route not allowed", 405)
 			return
 		}
 		select {
@@ -153,9 +293,34 @@ func companionHandler(c *Controller, password string) http.Handler {
 			return
 		}
 		user, pass, ok := r.BasicAuth()
-		if !ok || !equalSecret(user, "battery") || !equalSecret(pass, password) {
+		if !ok || !equalSecret(user, username) || !equalSecret(pass, password) {
 			time.Sleep(250 * time.Millisecond)
 			http.Error(w, "Unauthorized", 401)
+			return
+		}
+		if action {
+			// Native client only; no cross-origin browser mutation or arbitrary RPC.
+			if r.Header.Get("Origin") != "" || r.Header.Get("X-BatteryLab-Action") != "1" || r.Header.Get("Content-Type") != "application/json" {
+				http.Error(w, "Invalid request headers", 403)
+				return
+			}
+			var q companionCommand
+			d := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096))
+			d.DisallowUnknownFields()
+			if err := d.Decode(&q); err != nil {
+				http.Error(w, "Invalid action", 400)
+				return
+			}
+			if err := d.Decode(new(any)); err != io.EOF {
+				http.Error(w, "Invalid action", 400)
+				return
+			}
+			if err := session.action(c, q); err != nil {
+				http.Error(w, "Command rejected; verify PC status before retrying", 409)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"accepted":true}`))
 			return
 		}
 		lang := "de"
@@ -163,23 +328,36 @@ func companionHandler(c *Controller, password string) http.Handler {
 			lang = "en"
 		}
 		v := localizedView(c.viewPhase(true, -1), lang)
-		s := companionSnapshot{Version: appVersion, Connected: v.Connected, Running: v.Running, Demo: v.Demo, StopUnconfirmed: v.StopUnconfirmed, State: v.State, Ah: v.Ah, Wh: v.Wh, Points: sampleGraph(v.Points, 0, 1000, true), Axes: v.GraphAxes, ETA: v.ETA, Results: v.Results}
+		out := companionSnapshot{Version: appVersion, Connected: v.Connected, Running: v.Running, Demo: v.Demo, StopUnconfirmed: v.StopUnconfirmed, State: v.State, Ah: v.Ah, Wh: v.Wh, Points: sampleGraph(v.Points, 0, 1000, true), Axes: v.GraphAxes, ETA: v.ETA, Results: v.Results, Phases: v.Phases, Index: v.Index, ResetPending: v.ResetPending}
 		if v.Last != nil {
 			voltage, current := v.Last.V, v.Last.A
-			s.Voltage = &voltage
-			s.Current = &current
-			s.SampleAt = v.Last.At
+			out.Voltage = &voltage
+			out.Current = &current
+			out.SampleAt = v.Last.At
 		}
+		session.snapshot(c, &out)
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(s)
+		_ = json.NewEncoder(w).Encode(out)
 	})
 }
 func (a *companionServer) start(c *Controller, password string) error {
+	return a.startConfig(c, "battery", password, false)
+}
+func (a *companionServer) startConfig(c *Controller, user, password string, control bool) error {
 	if a.running() {
 		return fmt.Errorf("App-Zugang bereits aktiv")
 	}
-	if e := (webConfig{User: "battery", Password: password}).validate(); e != nil {
+	if e := (webConfig{User: user, Password: password}).validate(); e != nil {
 		return e
+	}
+	var port transport
+	if control {
+		c.mu.Lock()
+		port = c.p
+		c.mu.Unlock()
+		if port == nil {
+			return fmt.Errorf("Tester zuerst verbinden / Connect tester first")
+		}
 	}
 	cert, pin, e := companionIdentity(dataDir())
 	if e != nil {
@@ -201,7 +379,9 @@ func (a *companionServer) start(c *Controller, password string) error {
 	if len(a.addresses) == 0 {
 		a.addresses = []string{"https://127.0.0.1:" + appPort}
 	}
-	srv := &http.Server{Handler: companionHandler(c, password), TLSConfig: &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12}, ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 10 * time.Second, MaxHeaderBytes: 4096}
+	a.session = &companionSession{control: control, port: port}
+	a.user, a.password, a.control = user, password, control
+	srv := &http.Server{Handler: companionHandlerWithSession(c, user, password, a.session), TLSConfig: &tls.Config{Certificates: []tls.Certificate{cert}, MinVersion: tls.VersionTLS12}, ReadHeaderTimeout: 3 * time.Second, ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: 10 * time.Second, MaxHeaderBytes: 4096}
 	a.srv = srv
 	go func() { _ = srv.ServeTLS(l, "", "") }()
 	return nil

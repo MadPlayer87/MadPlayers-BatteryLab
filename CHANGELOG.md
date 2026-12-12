@@ -1,3 +1,9 @@
+# 2.7.8 – Android remote control (test version)
+
+- Dedicated TLS companion API with optional PC-local authorization bound to the current tester connection. Start cycle/charge/discharge with explicit plan and confirmation, STOP, CLEAR, skip rest. Controller safety checks unchanged; no automatic retry, no raw commands, firmware or remote early-stop override.
+- Custom username/password, masked/revealable. Optional encrypted Windows DPAPI and Android Keystore credential storage; Linux session memory only. Reauthorization after tester reconnection.
+- Single-use state-bound command tickets; authentication, stale-data, replay, CLEAR/start and connection-change tests. Android UI/device and actual battery operation still require validation. ESP32 firmware unchanged.
+
 # 2.7.7 – Android Companion and AppImage preparation
 
 - Separate opt-in read-only TLS companion server; certificate fingerprint and password, no direct ESP32 session or commands.

@@ -238,6 +238,9 @@ func (c *Controller) reviewEarly(decisionAt time.Time, proceed bool) error {
 func (c *Controller) skipRest(index int, since time.Time) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	return c.skipRestLocked(index, since)
+}
+func (c *Controller) skipRestLocked(index int, since time.Time) error {
 	now := time.Now()
 	if c.p == nil || !c.e.Running || c.e.State != "Ruhepause" || c.e.Index != index || !c.e.StageAt.Equal(since) || c.stopUnconfirmed || c.resetPending || c.last == nil || !idleSample(*c.last) || now.Sub(c.last.At) > 5*time.Second || now.Before(c.last.At) || c.last.Product != c.e.Product {
 		return fmt.Errorf("Ruhepause nur bei frischem bestätigtem Stillstand überspringen")

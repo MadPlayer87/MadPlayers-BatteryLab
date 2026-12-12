@@ -88,7 +88,7 @@ jobs:
           - Windows x64 (unsigned EXE), Linux x64 and ARM64, AppImages and Android companion (debug APK).
           - Windows/Linux host tests, Java transport checks and all packaging jobs passed in CI.
           - Hardware and smartphone validation is separate; CI does not certify safe battery operation.
-          - Android companion is read-only in 2.7.7. Use the documented pairing and fingerprint verification.
+          - Android remote control is opt-in at the PC. Use the documented pairing, fingerprint verification, supervision and independent hardware protection.
           - SHA-256 files verify integrity, not publisher identity. Android debug signing may change between builds; an existing debug installation may require reinstalling.
           - ESP32 firmware is not rebuilt by this workflow. See the repository's flash guide and changelog.
           - Source commit: $sha

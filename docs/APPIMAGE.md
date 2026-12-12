@@ -1,4 +1,4 @@
-# Linux AppImage – BatteryLab 2.7.7
+# Linux AppImage – BatteryLab 2.7.8
 
 Both compiled Linux variants are available as prepared AppDirs (x86_64 and aarch64). The local environment does not contain appimagetool and cannot fetch external build tools, so **no finished `.AppImage` is included**. The AppDir is a normal extracted application directory, not an AppImage. The workflow and build script produce genuine Type-2 AppImages when the official tool is available.
 
@@ -25,8 +25,8 @@ APPIMAGETOOL=/absolute/path/to/appimagetool-x86_64.AppImage bash Build-AppImage.
 For prepared AppDirs without installing Go, use `Pack-AppImages.sh` supplied in the AppDir bundle. Both scripts pass `ARCH=x86_64` or `ARCH=aarch64` and `APPIMAGE_EXTRACT_AND_RUN=1` to the official tool. Internet may be needed for the Type-2 runtime. CI uses a versioned tool download. The CI result can be downloaded from Actions → Android companion and Linux AppImages → BatteryLab-AppImages. CI has not yet been executed for this change.
 
 Expected artifacts:
-- `MadPlayers_BatteryLab_2.7.7_linux_x86_64.AppImage`
-- `MadPlayers_BatteryLab_2.7.7_linux_aarch64.AppImage`
+- `MadPlayers_BatteryLab_2.7.8_linux_x86_64.AppImage`
+- `MadPlayers_BatteryLab_2.7.8_linux_aarch64.AppImage`
 
 Place the AppImage in a writable user folder and make it executable. The actual AppImage runtime supplies `APPIMAGE`; BatteryLab uses that file's parent for the dated measurement archive. If FUSE is unavailable, try the runtime's `--appimage-extract-and-run` support. A local browser and desktop session are still required for the UI, USB access still needs the proper user group, and ESP-IDF 5.5.x is still a separate prerequisite for flashing a blank ESP32. No sudo for BatteryLab itself. Existing ESP32 firmware stays compatible.
 

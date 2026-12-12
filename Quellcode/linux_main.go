@@ -32,18 +32,19 @@ var linuxUI []byte
 var linuxLogo []byte
 
 type linuxApp struct {
-	c                   Controller
-	m                   mobileServer
-	companion           companionServer
-	mu                  sync.Mutex
-	target              espDevice
-	restartUntil        time.Time
-	diag                []string
-	flashMu             sync.Mutex
-	flashBusy           bool
-	flashLog, flashCode string
-	done                chan struct{}
-	host, token         string
+	c                    Controller
+	m                    mobileServer
+	companion            companionServer
+	appUser, appPassword string
+	mu                   sync.Mutex
+	target               espDevice
+	restartUntil         time.Time
+	diag                 []string
+	flashMu              sync.Mutex
+	flashBusy            bool
+	flashLog, flashCode  string
+	done                 chan struct{}
+	host, token          string
 }
 type linuxReq struct {
 	Action, Mode, Address, Port, Code, Name, IDF, SSID, Password, RGBOrder, User, Lang string
@@ -338,15 +339,32 @@ func (a *linuxApp) action(q linuxReq) (any, error) {
 		e = exec.Command("xdg-open", p).Start()
 		return p, e
 	case "appstart":
-		if e := a.companion.start(c, q.Password); e != nil {
+		if q.Control && !q.Confirm {
+			return nil, fmt.Errorf("Lokale Fernsteuerungsfreigabe erforderlich")
+		}
+		if e := a.companion.startConfig(c, q.User, q.Password, q.Control); e != nil {
 			return nil, e
 		}
+		a.appUser, a.appPassword = q.User, q.Password
 		return a.companion.info(), nil
 	case "appstop":
 		a.companion.close()
 		return nil, nil
 	case "appinfo":
-		return a.companion.info(), nil
+		user := a.appUser
+		if user == "" {
+			user = "battery"
+		}
+		return map[string]any{"Info": a.companion.info(), "User": user, "Running": a.companion.running(), "Control": a.companion.control}, nil
+	case "apppassword":
+		return a.appPassword, nil // loopback-only local UI; never companion API
+	case "appforget":
+		if a.companion.running() {
+			return nil, fmt.Errorf("App-Zugang zuerst beenden")
+		}
+		a.appPassword = ""
+		a.appUser = ""
+		return nil, nil
 	case "web":
 		if a.m.running() {
 			return nil, fmt.Errorf("Web-Interface bereits aktiv")
