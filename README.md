@@ -4,7 +4,7 @@
 
 **Free, open-source battery testing software for the YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.17-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
+![Version](https://img.shields.io/badge/version-2.7.18-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
 
 [🇩🇪 Deutsch](README.de.md) · [User guide (EN)](docs/en/USER-GUIDE.md) · [Firmware / flashing (EN)](docs/en/FLASH.md) · [Troubleshooting](docs/en/TROUBLESHOOTING.md) · [Support the project](SUPPORT.md)
 
@@ -48,6 +48,12 @@ These screenshots come from an actual screen recording on 8 December 2026, showi
 | Network diagnostics | [Screenshot](docs/images/video-274/05-network-diagnostics.png) |
 
 [ESP32-S3 connection overview](docs/en/CONNECTION.md)
+
+## New in 2.7.18: GitHub updates
+
+- Windows and Android automatically check GitHub Latest on launch and every six hours while running. The Updates button also supports a manual check. Only newer stable releases with the expected assets are accepted. Downloads use HTTPS, verified SHA-256 and exact sizes. Windows EXEs are unsigned; the checksum is integrity checking, not independent code signing.
+- Windows installs the new version alongside the old EXE in the same writable directory and launches it after the current process closes. The old EXE remains as a fallback; shortcuts to the old filename are not changed. Installation requires a disconnected tester and confirmed safe state. Logs and settings are retained.
+- Android validates package ID, higher version code and the existing signing certificate before invoking the Android installation dialog. Allow installation from this app if Android requests it. No silent install. Monitoring pauses during installation; finish the test first. No firmware or Linux updater changes.
 
 ## New in 2.7.17: Android layout, live cycle log and PC-only ESP32 credentials
 
@@ -105,8 +111,8 @@ These screenshots come from an actual screen recording on 8 December 2026, showi
 
 ## Download and start
 
-1. Open **Releases** in this repository and download `MadPlayers_BatteryLab_2.7.17.exe` and `SHA256SUMS.txt`.
-2. Save the EXE to a writable folder such as `D:\BatteryLab`. Verify the SHA-256 hash against the release checksum (`Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.17.exe`). The supplied binary is **unsigned**; a hash is not a trusted digital signature.
+1. Open **Releases** in this repository and download `MadPlayers_BatteryLab_2.7.18.exe` and `SHA256SUMS.txt`.
+2. Save the EXE to a writable folder such as `D:\BatteryLab`. Verify the SHA-256 hash against the release checksum (`Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.18.exe`). The supplied binary is **unsigned**; a hash is not a trusted digital signature.
 3. Open BatteryLab. Try **Cycle demo** without connecting any battery first. Choose English or German in the header.
 4. For direct USB, choose **USB / COM** and the tester's CH340 COM port. Close the vendor software before connecting. For remote use, follow the [firmware guide](docs/en/FLASH.md).
 

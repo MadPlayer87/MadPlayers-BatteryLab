@@ -56,6 +56,8 @@ jobs:
           javac -d "$RUNNER_TEMP/client-tests" Android/app/src/main/java/de/madplayer/batterylab/PinnedClient.java Android/tests/PinnedClientTest.java Android/app/src/main/java/de/madplayer/batterylab/PlanPresets.java Android/tests/PlanPresetsTest.java
           java -cp "$RUNNER_TEMP/client-tests" de.madplayer.batterylab.PinnedClientTest
           java -cp "$RUNNER_TEMP/client-tests" de.madplayer.batterylab.PlanPresetsTest
+          javac -d "$RUNNER_TEMP/client-tests" Android/app/src/main/java/de/madplayer/batterylab/ReleaseRules.java Android/tests/ReleaseRulesTest.java
+          java -cp "$RUNNER_TEMP/client-tests" de.madplayer.batterylab.ReleaseRulesTest
       - name: Build test APK
         if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main' || github.repository_id != '1488979634'
         run: bash Android/Build-APK.sh debug

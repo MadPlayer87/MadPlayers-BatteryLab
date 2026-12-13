@@ -1,3 +1,7 @@
+# 2.7.18 – GitHub release updates
+
+- Automatic and manual Windows/Android stable release checks, SHA-256 and size verification. Windows portable side-by-side installation, disconnected tester required; Android same-signer APK validation and system installer confirmation. No firmware change.
+
 # 2.7.17 – Android layout and live cycle protocol
 
 - System bar-safe Android scroll viewport.

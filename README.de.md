@@ -4,7 +4,7 @@
 
 **Freie, quelloffene Software für den Batterietester YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.17-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
+![Version](https://img.shields.io/badge/version-2.7.18-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
 
 [🇬🇧 English](README.md) · [Bedienungsanleitung](docs/de/BEDIENUNG.md) · [ESP32-Flash-Anleitung](docs/de/FLASH.md) · [Fehlerbehebung](docs/de/FEHLERBEHEBUNG.md) · [Projekt unterstützen](SUPPORT.md)
 
@@ -48,6 +48,12 @@ Die folgenden Aufnahmen stammen aus einer echten Bildschirmaufzeichnung vom 8. D
 | Netzwerkdiagnose | [Screenshot](docs/images/video-274/05-network-diagnostics.png) |
 
 [ESP32-S3 Anschlussübersicht](docs/de/ANSCHLUSS.md)
+
+## Neu in 2.7.18: GitHub-Updates
+
+- Windows und Android prüfen GitHub Latest beim Start und alle sechs Stunden im laufenden Betrieb. Der Update-Button erlaubt auch eine manuelle Prüfung. Nur neuere stabile Releases mit passenden Dateien werden akzeptiert. HTTPS, SHA-256 und Dateigröße werden geprüft. Die Windows-EXE ist nicht Authenticode-signiert; SHA-256 ersetzt keine unabhängige Codesignatur.
+- Windows installiert die neue EXE im gleichen beschreibbaren Ordner neben der bisherigen und startet sie nach dem Beenden des alten Prozesses. Die alte EXE bleibt als Rückfallversion erhalten; alte Verknüpfungen werden nicht verändert. Installation nur bei getrenntem Tester und sicherem Zustand. Messordner und Einstellungen bleiben erhalten.
+- Android prüft Paket-ID, höhere Versionsnummer und vorhandenes Signaturzertifikat vor dem Android-Installationsdialog. Bei Bedarf Installation aus dieser App erlauben. Keine stille Installation. Während der Installation ist die Überwachung unterbrochen; Test vorher beenden. Firmware und Linux-Updater unverändert.
 
 ## Neu in 2.7.17: Android-Layout, Live-Zyklusprotokoll und ESP32-Code nur am PC
 
@@ -105,8 +111,8 @@ Die folgenden Aufnahmen stammen aus einer echten Bildschirmaufzeichnung vom 8. D
 
 ## Download und Schnellstart
 
-1. Unter **Releases** die Datei `MadPlayers_BatteryLab_2.7.17.exe` sowie `SHA256SUMS.txt` herunterladen.
-2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.17.exe` vergleichen. Die EXE ist **nicht signiert**; eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
+1. Unter **Releases** die Datei `MadPlayers_BatteryLab_2.7.18.exe` sowie `SHA256SUMS.txt` herunterladen.
+2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.18.exe` vergleichen. Die EXE ist **nicht signiert**; eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
 3. Programm öffnen und zuerst **Zyklus-Demo** ohne angeschlossene Zelle testen. Oben Deutsch oder Englisch auswählen.
 4. Für USB **USB / COM** und den CH340-Anschluss des Testers wählen. Originalsoftware vorher schließen. Für Netzwerkbetrieb die [Flash-Anleitung](docs/de/FLASH.md) beachten.
 

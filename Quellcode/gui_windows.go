@@ -135,6 +135,7 @@ const (
 	idESPAddress = 152
 	idSkipRest   = 153
 	idApp        = 154
+	idUpdate     = 155
 )
 
 var ctrl Controller
@@ -614,6 +615,7 @@ func initControls() {
 	button(idFlasher, "ESP32 Firmware", 715, 30, 138, 32)
 	button(idApp, "App-Einstellungen", 858, 30, 138, 32)
 	button(idSupport, "Projekt unterstützen", 480, 65, 200, 24)
+	button(idUpdate, "Updates", 1001, 65, 96, 24)
 	button(idESPDetails, "ESP32 Status", 690, 65, 136, 24)
 	button(idESPRestart, "ESP32 Neustart", 836, 65, 160, 24)
 	child(idLanguage, "COMBOBOX", "", 1001, 30, 96, 150, 0x10000|0x200000|3|0x210)
@@ -665,6 +667,8 @@ func command(id int) {
 			}
 			applyMainLanguage()
 		}
+	case idUpdate:
+		openUpdate()
 	case idSupport:
 		r := ccall(syscall.NewLazyDLL("shell32.dll").NewProc("ShellExecuteW"), hwnd, ptr("open"), ptr(supportURL), 0, 0, 1)
 		if r <= 32 {
@@ -1601,6 +1605,7 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 		}
 		update()
 		checkEarlyDialog()
+		updateTick()
 		return 0
 	case 0x0133, 0x0134, 0x0138: // edit, listbox, static (including read-only edits)
 		ccall(setcolor, w, ink)
@@ -1679,6 +1684,9 @@ func wnd(h uintptr, m uint32, w, l uintptr) uintptr {
 }
 func main() {
 	runtime.LockOSThread()
+	if !waitUpdateParent() {
+		return
+	}
 	loadLanguage()
 	inst = ccall(kernel.NewProc("GetModuleHandleW"), 0)
 	class := "MadPlayerBatteryLabNative"
@@ -1747,6 +1755,9 @@ func drawButton(d *drawItem) {
 		bg = rgb(152, 46, 46)
 		fg = rgb(255, 255, 255)
 	} else if d.ID == idApp && companion.running() && companion.clientCount() > 0 {
+		bg = rgb(24, 109, 84)
+		fg = rgb(255, 255, 255)
+	} else if d.ID == idUpdate && updaterLatest != nil && !updaterBusy {
 		bg = rgb(24, 109, 84)
 		fg = rgb(255, 255, 255)
 	} else if d.ID == idCycle {
