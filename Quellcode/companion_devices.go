@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"net"
-	"strings"
 	"time"
 )
 
@@ -23,7 +22,13 @@ func companionEndpoint(address string) (string, error) {
 func (c *Controller) companionCanSelectLocked() bool {
 	return c.p == nil && !c.e.Running && !c.demo && !c.resetPending && !c.stopUnconfirmed && !c.maintenance && !time.Now().Before(c.reconnectAfter)
 }
-func (c *Controller) companionSelectLocked(q companionCommand) error {
+func (c *Controller) companionSelectLocked(q companionCommand) (err error) {
+	defer func() {
+		if err == nil {
+			c.companionSelectionEpoch = c.connectionEpoch
+			c.companionSelectionMode = q.Mode
+		}
+	}()
 	if !c.companionCanSelectLocked() {
 		return fmt.Errorf("Device selection unavailable")
 	}
@@ -40,12 +45,12 @@ func (c *Controller) companionSelectLocked(q companionCommand) error {
 		if e != nil {
 			return e
 		}
-		code := strings.TrimSpace(q.Code)
-		if code == "" && a == c.companionAddress {
-			code = c.companionCode
+		if q.Code != "" {
+			return fmt.Errorf("ESP32 credentials must be configured on PC")
 		}
+		code := c.companionPCCodeLocked(a, time.Now())
 		if !validPairCode(code) {
-			return fmt.Errorf("ESP32 code required")
+			return fmt.Errorf("ESP32 am PC einrichten und Code speichern / Configure ESP32 and save code on PC")
 		}
 		return c.connectLocked(a, 1, code)
 	case "monitor", "watchdog":
@@ -129,4 +134,51 @@ func (s *companionSession) companionStatusLocked(c *Controller, out *companionSn
 			}
 		}()
 	}
+}
+
+// Only PC-held credentials may be used. The discovery name is a hint; the
+// TCP connection still must pass the bridge's HMAC authentication.
+type companionDevice struct {
+	espDevice
+	Configured bool
+}
+
+func (c *Controller) companionPCCodeLocked(address string, now time.Time) string {
+	if a, err := companionEndpoint(address); err != nil || a != address {
+		return ""
+	}
+	if address == c.companionAddress && validPairCode(c.companionCode) {
+		return c.companionCode
+	}
+	if !c.companionDiscoveredAt.IsZero() && now.Sub(c.companionDiscoveredAt) >= 0 && now.Sub(c.companionDiscoveredAt) <= time.Minute {
+		for _, d := range c.companionDiscovered {
+			if d.Address == address {
+				if code := companionSavedCode(d); validPairCode(code) {
+					return code
+				}
+			}
+		}
+	}
+	return companionSavedCode(espDevice{Address: address})
+}
+func (c *Controller) companionScanLocked(devices []espDevice, now time.Time) []companionDevice {
+	c.companionDiscovered = nil
+	c.companionDiscoveredAt = now
+	for _, d := range devices {
+		if a, e := companionEndpoint(d.Address); e == nil && validESPName(d.Name) {
+			d.Address = a
+			c.companionDiscovered = append(c.companionDiscovered, d)
+		}
+	}
+	ds := mergeLastESP(append([]espDevice(nil), c.companionDiscovered...), espDevice{Address: c.companionAddress})
+	if last := loadLastESP(); last.Address != "" {
+		ds = mergeLastESP(ds, last)
+	}
+	out := make([]companionDevice, 0, len(ds))
+	for _, d := range ds {
+		if _, e := companionEndpoint(d.Address); e == nil {
+			out = append(out, companionDevice{d, validPairCode(c.companionPCCodeLocked(d.Address, now))})
+		}
+	}
+	return out
 }

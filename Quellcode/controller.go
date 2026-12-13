@@ -36,6 +36,10 @@ type Controller struct {
 	remoteMode                      int
 	companionAddress, companionCode string // PC-selected authenticated ESP32 only; never exported
 	connectionEpoch                 uint64
+	companionDiscovered             []espDevice
+	companionDiscoveredAt           time.Time
+	companionSelectionEpoch         uint64
+	companionSelectionMode          string
 	maintenance                     bool
 	reconnectAfter                  time.Time
 	name, note, path                string

@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"time"
 )
 
 // Legacy compatibility: connect with no explicit device selection uses the previous authenticated ESP32.
@@ -47,6 +48,8 @@ func (c *Controller) beginMaintenance() bool {
 	c.maintenance = true
 	c.connectionEpoch++
 	c.companionAddress, c.companionCode = "", ""
+	c.companionDiscovered = nil
+	c.companionDiscoveredAt = time.Time{}
 	return true
 }
 func (c *Controller) endMaintenance() {

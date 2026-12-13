@@ -4,7 +4,7 @@
 
 **Freie, quelloffene Software für den Batterietester YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.16-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
+![Version](https://img.shields.io/badge/version-2.7.17-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
 
 [🇬🇧 English](README.md) · [Bedienungsanleitung](docs/de/BEDIENUNG.md) · [ESP32-Flash-Anleitung](docs/de/FLASH.md) · [Fehlerbehebung](docs/de/FEHLERBEHEBUNG.md) · [Projekt unterstützen](SUPPORT.md)
 
@@ -48,6 +48,13 @@ Die folgenden Aufnahmen stammen aus einer echten Bildschirmaufzeichnung vom 8. D
 | Netzwerkdiagnose | [Screenshot](docs/images/video-274/05-network-diagnostics.png) |
 
 [ESP32-S3 Anschlussübersicht](docs/de/ANSCHLUSS.md)
+
+## Neu in 2.7.17: Android-Layout, Live-Zyklusprotokoll und ESP32-Code nur am PC
+
+- Android-Systemleisten und Kameraausschnitt bleiben auch beim Scrollen frei. Das Zyklusprotokoll zeigt laufende und abgeschlossene Phasen sowie Ruhepausen.
+- Windows: Nur das ESP32-Statuskästchen blinkt, der Text bleibt konstant farbig.
+- App-Suche und Verbindung erfolgen am PC (ESP32, USB/COM, private IPv4 manuell, TCP Monitor/Watchdog). ESP32-Code einmal am PC einrichten und speichern. Windows nutzt DPAPI-gespeicherte Codes, Linux den letzten Code im Arbeitsspeicher. Neue Geräte müssen lokal eingerichtet werden. Die App sendet keinen ESP32-Code. PC-Zugang und Sicherheitsprüfungen bleiben erforderlich.
+- Desktop und Android gemeinsam aktualisieren. ESP32-Firmware bleibt 2.7.12. Gerätetest noch offen.
 
 ## Neu in 2.7.16: Automatische PDF-Prüfberichte
 
@@ -98,8 +105,8 @@ Die folgenden Aufnahmen stammen aus einer echten Bildschirmaufzeichnung vom 8. D
 
 ## Download und Schnellstart
 
-1. Unter **Releases** die Datei `MadPlayers_BatteryLab_2.7.16.exe` sowie `SHA256SUMS.txt` herunterladen.
-2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.16.exe` vergleichen. Die EXE ist **nicht signiert**; eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
+1. Unter **Releases** die Datei `MadPlayers_BatteryLab_2.7.17.exe` sowie `SHA256SUMS.txt` herunterladen.
+2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.17.exe` vergleichen. Die EXE ist **nicht signiert**; eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
 3. Programm öffnen und zuerst **Zyklus-Demo** ohne angeschlossene Zelle testen. Oben Deutsch oder Englisch auswählen.
 4. Für USB **USB / COM** und den CH340-Anschluss des Testers wählen. Originalsoftware vorher schließen. Für Netzwerkbetrieb die [Flash-Anleitung](docs/de/FLASH.md) beachten.
 

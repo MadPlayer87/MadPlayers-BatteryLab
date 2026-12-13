@@ -150,6 +150,7 @@ type companionSnapshot struct {
 	Axes                                                         GraphAxes
 	ETA                                                          PhaseETA
 	Results                                                      []Result
+	CycleProtocol                                                string
 	Control, CanStart, CanStop, CanClear, CanSkip                bool
 	CanConnect, CanDisconnect                                    bool
 	ESPConfigured                                                bool
@@ -327,6 +328,9 @@ func (s *companionSession) action(c *Controller, q companionCommand) error {
 	if t.p != c.p || t.epoch != c.connectionEpoch {
 		return fmt.Errorf("Verbindung geändert / Connection changed")
 	}
+	if q.Code != "" {
+		return fmt.Errorf("ESP32 credentials must be configured on PC")
+	}
 	if q.Action != "stop" && (!t.started.Equal(c.e.Started) || !t.stage.Equal(c.e.StageAt) || t.index != c.e.Index) {
 		return fmt.Errorf("Testzustand geändert / Test state changed")
 	}
@@ -376,8 +380,18 @@ func (s *companionSession) capture(c *Controller, lang string) companionSnapshot
 	defer s.mu.Unlock()
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	v := localizedView(c.viewPhaseLocked(true, -1), lang)
-	out := companionSnapshot{Version: appVersion, Connected: v.Connected, Running: v.Running, Demo: v.Demo, StopUnconfirmed: v.StopUnconfirmed, State: v.State, Ah: v.Ah, Wh: v.Wh, Points: sampleGraph(v.Points, 0, 1000, true), Axes: v.GraphAxes, ETA: v.ETA, Results: v.Results, Phases: v.Phases, Index: v.Index, ResetPending: v.ResetPending}
+	raw := c.viewPhaseLocked(true, -1)
+	v := localizedView(raw, lang)
+	protocolView := raw
+	// The native diagnostic note can include private filesystem paths.
+	// Show state and phase results, plus safe report notices, not raw errors.
+	protocolView.Note = raw.State
+	if c.reportNotice == "PDF-Prüfbericht automatisch gespeichert" {
+		protocolView.Note += " | " + c.reportNotice
+	} else if c.reportNotice != "" {
+		protocolView.Note += " | PDF-Export fehlgeschlagen / PDF export failed"
+	}
+	out := companionSnapshot{Version: appVersion, Connected: v.Connected, Running: v.Running, Demo: v.Demo, StopUnconfirmed: v.StopUnconfirmed, State: v.State, Ah: v.Ah, Wh: v.Wh, Points: sampleGraph(v.Points, 0, 1000, true), Axes: v.GraphAxes, ETA: v.ETA, Results: v.Results, CycleProtocol: strings.TrimSpace(cycleProtocol(protocolView, lang)), Phases: v.Phases, Index: v.Index, ResetPending: v.ResetPending}
 	if v.Last != nil {
 		voltage, current := v.Last.V, v.Last.A
 		out.Voltage = &voltage
@@ -433,6 +447,14 @@ func companionHandlerWithSession(c *Controller, username, password string, sessi
 				http.Error(w, "Remote control disabled", 403)
 				return
 			}
+			c.mu.Lock()
+			canScan := c.companionCanSelectLocked()
+			c.mu.Unlock()
+			if !canScan {
+				session.mu.Unlock()
+				http.Error(w, "Device selection unavailable", 409)
+				return
+			}
 			if session.scanBusy || time.Now().Before(session.scanNext) {
 				session.mu.Unlock()
 				http.Error(w, "Scan busy", 429)
@@ -443,6 +465,14 @@ func companionHandlerWithSession(c *Controller, username, password string, sessi
 			session.mu.Unlock()
 			defer func() { session.mu.Lock(); session.scanBusy = false; session.mu.Unlock() }()
 			d := scanESP("")
+			c.mu.Lock()
+			if !c.companionCanSelectLocked() {
+				c.mu.Unlock()
+				http.Error(w, "Device selection unavailable", 409)
+				return
+			}
+			devices := c.companionScanLocked(d.Devices, time.Now())
+			c.mu.Unlock()
 			session.mu.Lock()
 			allowed := !session.closed && session.control
 			session.mu.Unlock()
@@ -452,10 +482,10 @@ func companionHandlerWithSession(c *Controller, username, password string, sessi
 			}
 			w.Header().Set("Content-Type", "application/json")
 			_ = json.NewEncoder(w).Encode(struct {
-				Devices []espDevice
+				Devices []companionDevice
 				Ports   []string
 				Sent    bool
-			}{d.Devices, ports(), d.Sent})
+			}{devices, ports(), d.Sent})
 			return
 		}
 		if action {

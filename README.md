@@ -4,7 +4,7 @@
 
 **Free, open-source battery testing software for the YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.16-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
+![Version](https://img.shields.io/badge/version-2.7.17-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
 
 [🇩🇪 Deutsch](README.de.md) · [User guide (EN)](docs/en/USER-GUIDE.md) · [Firmware / flashing (EN)](docs/en/FLASH.md) · [Troubleshooting](docs/en/TROUBLESHOOTING.md) · [Support the project](SUPPORT.md)
 
@@ -48,6 +48,13 @@ These screenshots come from an actual screen recording on 8 December 2026, showi
 | Network diagnostics | [Screenshot](docs/images/video-274/05-network-diagnostics.png) |
 
 [ESP32-S3 connection overview](docs/en/CONNECTION.md)
+
+## New in 2.7.17: Android layout, live cycle log and PC-only ESP32 credentials
+
+- Android system-bar/cutout insets now protect the scrolling viewport. The cycle protocol includes live phase and completed results, including rest periods.
+- The Windows ESP32 status square alone blinks; the status text keeps its state color.
+- Android requests discovery and connection on the PC (ESP32, USB/COM, manual private IPv4, TCP monitor/watchdog). Pairing codes are entered and saved on the PC only; Windows reuses DPAPI-stored codes, Linux the last code in memory. New or unsaved devices require local setup. No pairing code is transmitted by the app. Existing PC access credentials and safety checks remain required.
+- Update desktop and Android together. ESP32 firmware stays at 2.7.12. Device validation pending.
 
 ## New in 2.7.16: Automatic PDF test reports
 
@@ -98,8 +105,8 @@ These screenshots come from an actual screen recording on 8 December 2026, showi
 
 ## Download and start
 
-1. Open **Releases** in this repository and download `MadPlayers_BatteryLab_2.7.16.exe` and `SHA256SUMS.txt`.
-2. Save the EXE to a writable folder such as `D:\BatteryLab`. Verify the SHA-256 hash against the release checksum (`Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.16.exe`). The supplied binary is **unsigned**; a hash is not a trusted digital signature.
+1. Open **Releases** in this repository and download `MadPlayers_BatteryLab_2.7.17.exe` and `SHA256SUMS.txt`.
+2. Save the EXE to a writable folder such as `D:\BatteryLab`. Verify the SHA-256 hash against the release checksum (`Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.17.exe`). The supplied binary is **unsigned**; a hash is not a trusted digital signature.
 3. Open BatteryLab. Try **Cycle demo** without connecting any battery first. Choose English or German in the header.
 4. For direct USB, choose **USB / COM** and the tester's CH340 COM port. Close the vendor software before connecting. For remote use, follow the [firmware guide](docs/en/FLASH.md).
 

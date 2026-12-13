@@ -1,3 +1,10 @@
+# 2.7.17 – Android layout and live cycle protocol
+
+- System bar-safe Android scroll viewport.
+- Shared live cycle protocol, constant Windows status text color.
+- PC-only ESP32 pairing credentials; remote discovery and USB/COM connection remain supported.
+- ESP32 firmware 2.7.12 unchanged.
+
 # 2.7.16 – Automatic PDF test reports
 
 - Automatic PDF report on real logged test completion, including measured aborted runs; saved alongside the original CSV and JSON, no viewer popup. Manual report export remains. No automatic demo or passive-monitor reports. Atomic PDF file writes, visible export errors. Firmware 2.7.12 and Android signing unchanged.

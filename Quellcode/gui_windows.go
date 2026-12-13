@@ -200,20 +200,8 @@ type espScanResult struct {
 	started    time.Time
 }
 
-func isESPMode(m int) bool { return m == 1 || m == 4 }
-func codeForESP(d espDevice) string {
-	if key := espCodeKey(d); key != "" {
-		if c := storedCode(key); c != "" {
-			return c
-		}
-	}
-	if lastESP.Name == "" && lastESP.Address == d.Address {
-		if key := espCodeKey(lastESP); key != "" {
-			return storedCode(key)
-		}
-	}
-	return ""
-}
+func isESPMode(m int) bool          { return m == 1 || m == 4 }
+func codeForESP(d espDevice) string { return companionSavedCode(d) }
 
 var liveESP espStatus
 var pollBusy bool
@@ -981,6 +969,107 @@ func checkEarlyDialog() {
 		alert(err.Error())
 	}
 }
+
+var lastAppScan time.Time
+
+func applyAppScan() {
+	if scanBusy || restartPending() || fullView.Connected || comboIndex(idTransport) != 1 {
+		return
+	}
+	ctrl.mu.Lock()
+	stamp := ctrl.companionDiscoveredAt
+	ds := append([]espDevice(nil), ctrl.companionDiscovered...)
+	ctrl.mu.Unlock()
+	if stamp.IsZero() || !stamp.After(lastAppScan) {
+		return
+	}
+	lastAppScan = stamp
+	prev, had := selectedESP()
+	oldCode := get(idCode)
+	espDevices = mergeLastESP(ds, lastESP)
+	ccall(sendmsg, controls[idESP], 0x14b, 0, 0)
+	selected := 0
+	for i, d := range espDevices {
+		comboAdd(idESP, d.label())
+		if had && sameESP(prev, d) || !had && sameESP(lastESP, d) {
+			selected = i
+		}
+	}
+	if len(espDevices) == 0 {
+		comboAdd(idESP, "Kein ESP32 gefunden")
+		comboSelect(idESP, 0)
+		set(idCode, "")
+	} else {
+		comboSelect(idESP, selected)
+		d := espDevices[selected]
+		if had && sameESP(prev, d) && oldCode != "" {
+			set(idCode, oldCode)
+		} else {
+			set(idCode, codeForESP(d))
+		}
+	}
+	espScanNote = fmt.Sprintf("App: %d ESP32 gefunden", len(ds))
+}
+
+// Only the GUI thread updates controls; the HTTP worker records the successful selection.
+var lastAppSelectionEpoch uint64
+
+func applyAppSelection() {
+	ctrl.mu.Lock()
+	epoch, mode, name, code := ctrl.companionSelectionEpoch, ctrl.companionSelectionMode, ctrl.name, ctrl.companionCode
+	valid := ctrl.p != nil && epoch != 0 && epoch == ctrl.connectionEpoch && epoch != lastAppSelectionEpoch
+	devices := append([]espDevice(nil), ctrl.companionDiscovered...)
+	ctrl.mu.Unlock()
+	if !valid {
+		return
+	}
+	lastAppSelectionEpoch = epoch
+	switch mode {
+	case "usb":
+		comboSelect(idTransport, 0)
+		refreshPorts()
+		set(idPort, name)
+	case "monitor":
+		comboSelect(idTransport, 2)
+		set(idAddress, name)
+	case "watchdog":
+		comboSelect(idTransport, 3)
+		set(idAddress, name)
+	case "manual", "esp":
+		d := espDevice{Address: name, State: "UNVERIFIED"}
+		for _, candidate := range devices {
+			if candidate.Address == name {
+				d = candidate
+				break
+			}
+		}
+		if d.Name == "" && lastESP.Address == name {
+			d.Name = lastESP.Name
+		}
+		lastESP = d
+		_ = saveLastESP(d)
+		set(idESPAddress, name)
+		if mode == "manual" {
+			comboSelect(idTransport, 4)
+		} else {
+			comboSelect(idTransport, 1)
+			espDevices = mergeLastESP(devices, d)
+			ccall(sendmsg, controls[idESP], 0x14b, 0, 0)
+			selected := 0
+			for i, x := range espDevices {
+				comboAdd(idESP, x.label())
+				if x.Address == name {
+					selected = i
+				}
+			}
+			comboSelect(idESP, selected)
+		}
+		set(idCode, code)
+	}
+	resetGraph()
+	syncMode()
+}
+
 func update() {
 	appCaption := companion.caption()
 	if get(idApp) != appCaption {
@@ -998,6 +1087,8 @@ func update() {
 	wasRunning := fullView.Running
 	fullView = ctrl.view(false)
 	finishESPScan()
+	applyAppSelection()
+	applyAppScan()
 	updateRestartWait()
 	pollESP()
 	_, hasESP := selectedESP()
@@ -1087,22 +1178,7 @@ func update() {
 			fmt.Fprintln(&b, display("Für diese Phase liegen noch keine Daten vor."))
 		}
 	}
-	if v.Note != "" {
-		fmt.Fprintln(&b, display(v.Note))
-	}
-	for _, r := range v.Results {
-		fmt.Fprintf(&b, display("%02d  %-15s  %s → %s  |  %.3f Ah / %.3f Wh  |  %s  %s\n"), r.Phase.Round, display(r.Phase.Name), voltageLabel(r.StartV), voltageLabel(r.EndV), r.Ah, r.Wh, r.Duration.Round(time.Second), display(r.Status))
-		if completeDischarge(r) && v.Cell.Profile.valid() {
-			fmt.Fprintf(&b, display("     Kapazität / Nennwert: %s | / Neuzell-Referenz: %s\n"), ratio(r.Ah, v.Cell.Profile.Ah), ratio(r.Ah, v.Cell.ReferenceAh))
-		}
-	}
-	if v.Running && v.Index < len(v.Phases) && v.State != "Ruhepause" {
-		p := v.Phases[v.Index]
-		fmt.Fprintf(&b, display("%02d  %s  |  Start %s · zuletzt %s  |  %.3f Ah / %.3f Wh  |  %s\n"), p.Round, display(p.Name), voltageLabel(v.PhaseStartV), voltageLabel(v.PhaseEndV), v.Ah, v.Wh, display(v.State))
-	}
-	if len(v.Results) == 0 && !v.Running {
-		fmt.Fprintln(&b, display("Noch keine abgeschlossenen Phasen. Zyklus-Demo für eine Vorschau starten."))
-	}
+	b.WriteString(cycleProtocol(v, language()))
 	s := strings.ReplaceAll(strings.TrimRight(b.String(), "\n"), "\n", "\r\n")
 	if s != resultText {
 		set(idResult, s)
@@ -1358,7 +1434,6 @@ func drawHeaderConnection(dc uintptr, w int, now time.Time) {
 			fill(dc, 480, 12, 9, 9, col)
 		} else {
 			fill(dc, 480, 12, 9, 9, rgb(55, 64, 74))
-			col = headerText // keep the status legible in the dark half-cycle
 		}
 		txtRaw(dc, 496, 8, short(line, int(math.Max(8, float64(w-ledLegendWidth-496)/7))), fontSmall, col)
 	} else {
