@@ -15,13 +15,14 @@ BatteryLab ist eine native Windows-Anwendung für die Prüfung einzelner Batteri
 [Unterstütze BatteryLab freiwillig](https://buymeacoffee.com/madplayer)
 
 <!-- batterylab-video-tutorial-start -->
-## Video-Tutorial - BatteryLab 2.7.16
+## Video-Tutorials - BatteryLab 2.7.16
 
-[![Video-Tutorial ansehen](docs/images/video-274/01-live-discharge.png)](docs/videos/BatteryLab-Tutorial-DE.mp4)
+| Deutsch | English |
+| --- | --- |
+| [![Deutsches Tutorial auf YouTube ansehen](https://i.ytimg.com/vi/pKLMwne7C6I/hqdefault.jpg)](https://www.youtube.com/watch?v=pKLMwne7C6I) | [![Watch the English tutorial on YouTube](https://i.ytimg.com/vi/flbhmcWDVpc/hqdefault.jpg)](https://www.youtube.com/watch?v=flbhmcWDVpc) |
+| [**Auf Deutsch ansehen**](https://www.youtube.com/watch?v=pKLMwne7C6I) | [**Watch in English**](https://www.youtube.com/watch?v=flbhmcWDVpc) |
 
-[**Deutsch ansehen / herunterladen**](docs/videos/BatteryLab-Tutorial-DE.mp4) | [**Watch / download in English**](docs/videos/BatteryLab-Tutorial-EN.mp4)
-
-3:36 - ESP32 flashen, Verbindung einrichten, simulierter Batterietest, historische echte Entladeaufzeichnung, Android-App und automatische PDF-Berichte. KI-Sprecherstimme; einige Abschnitte sind Simulationen. Die englische Fassung zeigt die urspruenglichen deutschen Bildschirmaufnahmen.
+Je 3:36 - ESP32 flashen, Verbindung einrichten, simulierter Batterietest, historische echte Entladeaufzeichnung, Android-App und automatische PDF-Berichte. KI-Sprecherstimme; einige Abschnitte sind Simulationen. Die englische Fassung zeigt die ursprünglichen deutschen Bildschirmaufnahmen.
 <!-- batterylab-video-tutorial-end -->
 
 **2.6.2:** Korrektur des Phasenwechsels bei kurzzeitiger Reststrommeldung am plausiblen Lade-/Entladeende. Bestätigung durch zwei Stillstandsrahmen innerhalb von maximal fünf Sekunden; STOPP und Schutzgrenzen bleiben aktiv. Firmware 2.6 unverändert.
