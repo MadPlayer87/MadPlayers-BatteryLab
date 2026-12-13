@@ -1465,12 +1465,16 @@ func draw(dc uintptr, w, h int) {
 		if !espStatusMatches(ds, d) {
 			ds = espStatus{}
 		}
-		drawWifi(dc, w, ds, now)
 		if restartPending() {
 			ds = espStatus{}
 		}
-		// Separate diagnostic strip: never suppress metrics for narrow windows.
-		txtRaw(dc, 310, 93, ds.diagnosticsText(now, language()), fontSmall, colorForESPDiagnostics(ds, now))
+		wx, wy, diagnosticWidth := wifiHeaderPosition(w)
+		diagnostic := ds.diagnosticsText(now, language())
+		if wy == 93 {
+			diagnostic = short(diagnostic, int(math.Max(8, float64(diagnosticWidth)/7)))
+		}
+		txtRaw(dc, 310, 93, diagnostic, fontSmall, colorForESPDiagnostics(ds, now))
+		drawWifi(dc, wx, wy, ds, now)
 		if w > 1340 {
 			txtRaw(dc, 1140, 68, short(ds.Name+" · "+d.Address, (w-1150)/7), fontSmall, headerText)
 		}

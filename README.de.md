@@ -4,7 +4,7 @@
 
 **Freie, quelloffene Software für den Batterietester YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.18-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
+![Version](https://img.shields.io/badge/version-2.7.19-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
 
 [🇬🇧 English](README.md) · [Bedienungsanleitung](docs/de/BEDIENUNG.md) · [ESP32-Flash-Anleitung](docs/de/FLASH.md) · [Fehlerbehebung](docs/de/FEHLERBEHEBUNG.md) · [Projekt unterstützen](SUPPORT.md)
 
@@ -48,6 +48,10 @@ Die folgenden Aufnahmen stammen aus einer echten Bildschirmaufzeichnung vom 8. D
 | Netzwerkdiagnose | [Screenshot](docs/images/video-274/05-network-diagnostics.png) |
 
 [ESP32-S3 Anschlussübersicht](docs/de/ANSCHLUSS.md)
+
+## Neu in 2.7.19: ESP-WLAN-Empfang und LED-Legende
+
+- Windows zeigt wieder WLAN-Symbol, vier farbige Empfangsbalken und dBm-Wert neben der Kopfzeile; bei schmalen Fenstern in der Diagnosezeile. Android zeigt denselben ESP-Messwert und die animierte LED-Legende, nicht das WLAN des Handys. Fehlende/veraltete Werte werden grau dargestellt; LAN/PoE ohne WLAN-Balken. Firmware 2.7.12 unverändert.
 
 ## Neu in 2.7.18: GitHub-Updates
 
@@ -111,8 +115,8 @@ Die folgenden Aufnahmen stammen aus einer echten Bildschirmaufzeichnung vom 8. D
 
 ## Download und Schnellstart
 
-1. Unter **Releases** die Datei `MadPlayers_BatteryLab_2.7.18.exe` sowie `SHA256SUMS.txt` herunterladen.
-2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.18.exe` vergleichen. Die EXE ist **nicht signiert**; eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
+1. Unter **Releases** die Datei `MadPlayers_BatteryLab_2.7.19.exe` sowie `SHA256SUMS.txt` herunterladen.
+2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.19.exe` vergleichen. Die EXE ist **nicht signiert**; eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
 3. Programm öffnen und zuerst **Zyklus-Demo** ohne angeschlossene Zelle testen. Oben Deutsch oder Englisch auswählen.
 4. Für USB **USB / COM** und den CH340-Anschluss des Testers wählen. Originalsoftware vorher schließen. Für Netzwerkbetrieb die [Flash-Anleitung](docs/de/FLASH.md) beachten.
 

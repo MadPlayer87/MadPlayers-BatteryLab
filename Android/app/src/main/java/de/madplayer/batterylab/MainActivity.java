@@ -27,7 +27,8 @@ public final class MainActivity extends Activity {
     JSONObject latest=null; long receivedAt=0;
     final ExecutorService commands=Executors.newSingleThreadExecutor();
     Button cycleButton,chargeButton,dischargeButton,stopButton,clearButton,skipButton,espConnectButton,espDisconnectButton;
-    TextView controlState,planState,deviceState,espDiagnostics;
+    TextView controlState,planState,deviceState,espDiagnostics,wifiReading;
+    SignalView wifiSignal;
     JSONObject draftPlan=null;
     String binding(){return address+"|"+fingerprint+"|"+username;}
     void forgetLogin(){LoginVault.forget(getPreferences(0));remember=false;}
@@ -46,10 +47,15 @@ public final class MainActivity extends Activity {
     @Override public void onCreate(Bundle b){super.onCreate(b);String id=getPreferences(0).getString("clientId","");if(id.isEmpty()){id=java.util.UUID.randomUUID().toString();getPreferences(0).edit().putString("clientId",id).apply();}PinnedClient.clientId=id;address=getPreferences(0).getString("address","");fingerprint=getPreferences(0).getString("fingerprint","");username=getPreferences(0).getString("username","battery");try{password=LoginVault.load(getPreferences(0),binding());remember=!password.isEmpty();}catch(Exception e){forgetLogin();}lang=getPreferences(0).getString("lang",Locale.getDefault().getLanguage().equals("de")?"de":"en");build();}
     void build(){ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(bg);LinearLayout l=stack();l.setPadding(dp(14),dp(14),dp(14),dp(14));scroll.addView(l);if(android.os.Build.VERSION.SDK_INT>=30){getWindow().setDecorFitsSystemWindows(false);scroll.setClipToPadding(true);scroll.setOnApplyWindowInsetsListener((view,insets)->{android.graphics.Insets bars=insets.getInsets(android.view.WindowInsets.Type.systemBars()|android.view.WindowInsets.Type.displayCutout());view.setPadding(bars.left,bars.top,bars.right,bars.bottom);return insets;});}setContentView(scroll);scroll.requestApplyInsets();
         ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.logo);logo.setScaleType(ImageView.ScaleType.FIT_CENTER);logo.setAdjustViewBounds(true);logo.setContentDescription("MadPlayer's Battery Lab");l.addView(logo,new LinearLayout.LayoutParams(-1,dp(116)));
-        TextView name=text("MadPlayer's Battery Lab",22,fg);name.setTypeface(null,Typeface.BOLD);name.setGravity(android.view.Gravity.CENTER);l.addView(name);TextView version=text("Companion · 2.7.18",13,muted);version.setGravity(android.view.Gravity.CENTER);l.addView(version);gap(l);
+        TextView name=text("MadPlayer's Battery Lab",22,fg);name.setTypeface(null,Typeface.BOLD);name.setGravity(android.view.Gravity.CENTER);l.addView(name);TextView version=text("Companion · 2.7.19",13,muted);version.setGravity(android.view.Gravity.CENTER);l.addView(version);gap(l);
         LinearLayout buttons=row(l);Button settings=new Button(this);settings.setText(tr("PC-Zugang","PC access"));buttons.addView(settings,new LinearLayout.LayoutParams(0,-2,1));settings.setOnClickListener(v->settings());Button language=new Button(this);language.setText("DE / EN");buttons.addView(language,new LinearLayout.LayoutParams(-2,-2));language.setOnClickListener(v->{lang=lang.equals("de")?"en":"de";getPreferences(0).edit().putString("lang",lang).apply();generation++;latest=null;build();});
         updateButton=new Button(this);l.addView(updateButton);updateButton.setOnClickListener(v->openUpdates());refreshUpdateButton();
-        status=text(tr("Nicht verbunden – Verbindung einrichten","Not connected – configure connection"),15,amber);status.setPadding(dp(12),dp(12),dp(12),dp(12));status.setBackground(card());l.addView(status);gap(l);deviceState=text("—",14,fg);espDiagnostics=text("—",13,muted);LinearLayout diag=stack();diag.setBackground(card());diag.setPadding(dp(12),dp(10),dp(12),dp(10));diag.addView(text(tr("GERÄTEVERBINDUNG · ESP-STATUS","DEVICE CONNECTION · ESP STATUS"),13,green));diag.addView(deviceState);diag.addView(espDiagnostics);l.addView(diag);gap(l);controls(l);gap(l);
+        status=text(tr("Nicht verbunden – Verbindung einrichten","Not connected – configure connection"),15,amber);status.setPadding(dp(12),dp(12),dp(12),dp(12));status.setBackground(card());l.addView(status);gap(l);deviceState=text("—",14,fg);espDiagnostics=text("—",13,muted);LinearLayout diag=stack();diag.setBackground(card());diag.setPadding(dp(12),dp(10),dp(12),dp(10));diag.addView(text(tr("GERÄTEVERBINDUNG · ESP-STATUS","DEVICE CONNECTION · ESP STATUS"),13,green));diag.addView(deviceState);diag.addView(espDiagnostics);
+        LinearLayout signalRow=row(diag);signalRow.setGravity(android.view.Gravity.CENTER_VERTICAL);wifiSignal=new SignalView();signalRow.addView(wifiSignal,new LinearLayout.LayoutParams(dp(62),dp(28)));wifiReading=text("—",14,muted);signalRow.addView(wifiReading,new LinearLayout.LayoutParams(0,-2,1));setWifi(null);
+        diag.addView(text(tr("ESP-RGB-LED-Legende:","ESP RGB LED legend:"),12,muted));
+        LinearLayout lr=row(diag);legendItem(lr,tr("Sync","Sync"),amber,0);legendItem(lr,tr("USB/Fehler","USB/fault"),red,1000);
+        lr=row(diag);legendItem(lr,tr("Bereit","Ready"),green,0);legendItem(lr,tr("Verbunden","Connected"),green,500);
+        l.addView(diag);gap(l);controls(l);gap(l);
         LinearLayout r=row(l);volt=metric(r,tr("Spannung","Voltage"),green);amp=metric(r,tr("Strom","Current"),red);r=row(l);ah=metric(r,tr("Phase Ah","Phase Ah"),fg);wh=metric(r,tr("Phase Wh","Phase Wh"),fg);r=row(l);power=metric(r,tr("Leistung","Power"),fg);eta=metric(r,tr("Geschätztes Ende","Estimated end"),fg);eta.setTextSize(15);gap(l);
         l.addView(text(tr("MESSKURVE · Spannung / |Strom|","CHART · Voltage / |Current|"),13,muted));chart=new ChartView();chart.setBackground(card());l.addView(chart,new LinearLayout.LayoutParams(-1,dp(245)));gap(l);
         l.addView(text(tr("ZYKLUSPROTOKOLL","CYCLE RESULTS"),13,muted));results=text("—",14,fg);results.setBackground(card());results.setPadding(dp(12),dp(12),dp(12),dp(12));l.addView(results);gap(l);l.addView(text(tr("HTTPS · Fernsteuerung nur nach PC-Freigabe. Gerät beaufsichtigen. STOPP am Handy ersetzt keinen Hardware-Not-Aus. Das Schließen der App beendet keinen Test.","HTTPS · Remote control requires PC authorization. Supervise the device. Phone STOP is not a hardware emergency stop. Closing the app does not stop a test."),12,muted));
@@ -105,14 +111,39 @@ public final class MainActivity extends Activity {
     }
     void confirmAction(String action,String message){if(!current())return;String token=latest.optString("Token");int g=generation;new AlertDialog.Builder(this).setTitle(action.equals("stop")?"STOPP":action.equals("clear")?"CLEAR":action.equals("connect")?tr("Gerät verbinden","Connect device"):action.equals("disconnect")?tr("Trennen","Disconnect"):tr("Ruhepause","Rest")).setMessage(message).setNegativeButton(tr("Abbrechen","Cancel"),null).setPositiveButton(tr("Bestätigen","Confirm"),(d,w)->{if(g!=generation)return;sendCommand(action,token,"",null,false);}).show();}
     void renderDevice(JSONObject j){
+        setWifi(null);
         if(!j.optBoolean("Connected")){deviceState.setText(tr("Kein Gerät verbunden","No device connected"));espDiagnostics.setText("—");return;}
         String kind=j.optString("ConnectionKind",""),ip=j.optString("ConnectionAddress",""),name=j.optString("DeviceName","");
         deviceState.setText(kind+(name.isEmpty()?"":" · "+name)+(ip.isEmpty()?"":"\n"+ip));
         JSONObject e=j.optJSONObject("ESPStatus");
         if(!kind.equals("ESP32")){espDiagnostics.setText(tr("Keine ESP32-Diagnose für diesen Modus","No ESP32 diagnostics for this mode"));return;}
         if(e==null){espDiagnostics.setText(tr("ESP-Status wartet auf aktuelle Daten · Firmware unbekannt","ESP status waiting for fresh data · firmware unknown"));return;}
-        String link=e.optString("Link","");if(e.optBoolean("HasRSSI"))link+=" · "+e.optInt("RSSI")+" dBm";
+        String link=e.optString("Link","");setWifi(e);
         espDiagnostics.setText(e.optString("State")+" · "+link+"\n"+j.optString("ESPDiagnostics","—"));
+    }
+    void setWifi(JSONObject e){
+        if(wifiSignal==null||wifiReading==null)return;
+        String link=e==null?"":e.optString("Link","");
+        int r=e==null?0:e.optInt("RSSI",0);
+        boolean detailed=e!=null&&e.optBoolean("Detailed");
+        int n=WifiSignal.bars(link,detailed,e!=null&&e.optBoolean("HasRSSI"),r);
+        boolean lan=detailed&&"LAN".equals(link);
+        int col=n>=3?green:n==2?amber:n==1?red:muted;
+        wifiSignal.setVisibility(lan?View.GONE:View.VISIBLE);
+        wifiSignal.set(n,col);
+        wifiReading.setText(lan?"LAN / PoE":tr("WLAN ","Wi-Fi ")+(n>0?r+" dBm · "+(n>=3?tr("Gut","Good"):n==2?tr("Mittel","Fair"):tr("Schwach","Weak")):"— dBm"));
+        wifiReading.setTextColor(col);
+    }
+    void legendItem(LinearLayout row,String label,int color,int period){
+        LinearLayout item=new LinearLayout(this);item.setGravity(android.view.Gravity.CENTER_VERTICAL);row.addView(item,new LinearLayout.LayoutParams(0,dp(26),1));
+        View lamp=new View(this){final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);@Override protected void onDraw(Canvas c){boolean on=period==0||android.os.SystemClock.elapsedRealtime()%period<period/2;p.setColor(on?color:0xff37404a);c.drawRect(0,0,getWidth(),getHeight(),p);if(period>0&&visible&&isShown())postInvalidateDelayed(125);}@Override protected void onWindowVisibilityChanged(int v){super.onWindowVisibilityChanged(v);invalidate();}};
+        lamp.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);item.addView(lamp,new LinearLayout.LayoutParams(dp(9),dp(9)));TextView t=text("  "+label,12,color);item.addView(t,new LinearLayout.LayoutParams(0,-2,1));
+    }
+    final class SignalView extends View {
+        final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);int bars=0,color=muted;
+        SignalView(){super(MainActivity.this);setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);}
+        void set(int count,int col){bars=count;color=col;invalidate();}
+        @Override protected void onDraw(Canvas c){super.onDraw(c);p.setColor(color);p.setStrokeWidth(dp(1.6f));p.setStyle(Paint.Style.STROKE);for(int radius:new int[]{6,12,18}){float cx=dp(14),cy=dp(20),r=dp(radius);c.drawArc(cx-r,cy-r,cx+r,cy+r,225,90,false,p);}p.setStyle(Paint.Style.FILL);c.drawCircle(dp(14),dp(20),dp(1.7f),p);for(int i=0;i<4;i++){p.setColor(i<bars?color:0xff3d4a59);float x=dp(28+i*7),h=dp(5+i*5);c.drawRect(x,dp(23)-h,x+dp(5),dp(23),p);}}
     }
     void setChoices(Spinner spinner,java.util.List<String> values){ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,values);adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);spinner.setAdapter(adapter);}
     void deviceDialog(){
@@ -172,11 +203,11 @@ public final class MainActivity extends Activity {
             commandBusy=true;generation++;updateControls();final int g=generation;final String a=address,f=fingerprint,u=username,p=password,req=body.toString();commands.execute(()->{String error=null;try{JSONObject response=new JSONObject(PinnedClient.action(a,f,u,p,req));if(!response.optBoolean("accepted"))throw new java.io.IOException("Unexpected response");}catch(Exception e){error=e.getMessage();}final String err=error;handler.post(()->{commandBusy=false;if(g==generation){latest=null;receivedAt=0;updateControls();if(visible){Toast.makeText(this,err==null?tr("Befehl angenommen – Gerätestatus prüfen","Command accepted – verify device status"):tr("Befehl nicht bestätigt – PC prüfen. Nicht automatisch wiederholt.","Command not confirmed – check PC. Not retried automatically.")+" ("+err+")",Toast.LENGTH_LONG).show();poll();}}else updateControls();});});
         }catch(Exception e){commandBusy=false;updateControls();Toast.makeText(this,e.getMessage(),Toast.LENGTH_LONG).show();}
     }
-    void clear(String s){latest=null;receivedAt=0;updateControls();status.setText(s);status.setTextColor(amber);deviceState.setText("—");espDiagnostics.setText("—");for(TextView v:new TextView[]{volt,amp,ah,wh,power,eta})v.setText("—");results.setText("—");chart.set(null,null);}
+    void clear(String s){latest=null;receivedAt=0;updateControls();status.setText(s);status.setTextColor(amber);deviceState.setText("—");espDiagnostics.setText("—");setWifi(null);for(TextView v:new TextView[]{volt,amp,ah,wh,power,eta})v.setText("—");results.setText("—");chart.set(null,null);}
     String num(double n,int decimals){return String.format(lang.equals("de")?Locale.GERMANY:Locale.US,"%."+decimals+"f",n);}
     void render(JSONObject j){lastKnownActive=j.optBoolean("Running")||j.optBoolean("ResetPending")||j.optBoolean("StopUnconfirmed");latest=j;receivedAt=android.os.SystemClock.elapsedRealtime();updateControls();boolean demo=j.optBoolean("Demo"),connected=j.optBoolean("Connected"),unconfirmed=j.optBoolean("StopUnconfirmed");boolean fresh=!j.isNull("Voltage")&&!j.isNull("Current");status.setText((demo?tr("SIMULATION","SIMULATION"):connected?tr("PC · Tester verbunden","PC · tester connected"):tr("PC · Tester getrennt","PC · tester disconnected"))+"\n"+j.optString("State")+(unconfirmed?" · "+tr("STOPP NICHT BESTÄTIGT","STOP NOT CONFIRMED"):!fresh?" · "+tr("Keine aktuellen Messwerte","No current readings"):""));status.setTextColor(unconfirmed?red:connected&&fresh?green:amber);renderDevice(j);
         volt.setText(fresh?num(j.optDouble("Voltage"),3)+" V":"—");amp.setText(fresh?num(j.optDouble("Current"),2)+" A":"—");power.setText(fresh?num(j.optDouble("Voltage")*j.optDouble("Current"),1)+" W":"—");ah.setText(fresh||demo?num(j.optDouble("Ah"),3)+" Ah":"—");wh.setText(fresh||demo?num(j.optDouble("Wh"),3)+" Wh":"—");JSONObject e=j.optJSONObject("ETA");eta.setText(e!=null&&e.optBoolean("Known")?Math.max(0,(long)Math.ceil(e.optDouble("RemainingSeconds")/60))+" min":"—");chart.set(j.optJSONArray("Points"),j.optJSONObject("Axes"));StringBuilder sb=new StringBuilder();JSONArray a=j.optJSONArray("Results");if(a!=null)for(int i=0;i<a.length();i++){JSONObject q=a.optJSONObject(i);if(q==null)continue;JSONObject phase=q.optJSONObject("Phase");sb.append(phase==null?"":phase.optString("Name")).append(" · ").append(num(q.optDouble("Ah"),3)).append(" Ah · ").append(num(q.optDouble("Wh"),3)).append(" Wh · ").append(q.optString("Status")).append('\n');}String protocol=j.optString("CycleProtocol","");results.setText(!protocol.isEmpty()?protocol:sb.length()==0?"—":sb.toString());}
-    final Runnable tick=new Runnable(){public void run(){if(!visible)return;poll();if(!updateBusy&&(lastUpdateCheck==0||android.os.SystemClock.elapsedRealtime()-lastUpdateCheck>=21600000L))checkUpdates(false);handler.postDelayed(this,2000);}};
+    final Runnable tick=new Runnable(){public void run(){if(!visible)return;if(receivedAt==0||android.os.SystemClock.elapsedRealtime()-receivedAt>=6000)setWifi(null);poll();if(!updateBusy&&(lastUpdateCheck==0||android.os.SystemClock.elapsedRealtime()-lastUpdateCheck>=21600000L))checkUpdates(false);handler.postDelayed(this,2000);}};
     void poll(){if(!visible||busy||commandBusy||password.isEmpty()){updateControls();return;}busy=true;final int g=generation;final String a=address,f=fingerprint,u=username,p=password,l=lang;executor.execute(()->{try{JSONObject j=new JSONObject(PinnedClient.snapshot(a,f,u,p,l));handler.post(()->{busy=false;if(visible&&g==generation&&!commandBusy)render(j);});}catch(Exception e){handler.post(()->{busy=false;if(visible&&g==generation)clear(tr("Keine aktuellen Daten · ","No current data · ")+(e instanceof javax.net.ssl.SSLException?tr("TLS/Fingerabdruck prüfen","Check TLS/fingerprint"):e instanceof java.net.SocketTimeoutException?tr("Zeitüberschreitung: PC-IP, TCP 8766, Firewall und VPN-Routing prüfen.","Timeout: check PC IP, TCP 8766, firewall and VPN routing."):e.getMessage()));});}});}
     @Override protected void onStart(){super.onStart();visible=true;handler.removeCallbacks(tick);handler.post(tick);if(lastUpdateCheck==0||android.os.SystemClock.elapsedRealtime()-lastUpdateCheck>=21600000L)checkUpdates(false);}
     @Override protected void onStop(){visible=false;generation++;handler.removeCallbacks(tick);clear(tr("Anzeige pausiert","Monitoring paused"));super.onStop();}

@@ -1,3 +1,7 @@
+# 2.7.19 – ESP Wi-Fi reception and LED legend
+
+- Restore visible coloured RSSI bars and dBm in the Windows header without overlapping Updates. Android shows the same ESP Wi-Fi signal and animated RGB LED legend. Missing and stale data are not presented as live. Firmware unchanged.
+
 # 2.7.18 – GitHub release updates
 
 - Automatic and manual Windows/Android stable release checks, SHA-256 and size verification. Windows portable side-by-side installation, disconnected tester required; Android same-signer APK validation and system installer confirmation. No firmware change.
