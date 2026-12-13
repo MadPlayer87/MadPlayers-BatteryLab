@@ -14,6 +14,16 @@ BatteryLab ist eine native Windows-Anwendung für die Prüfung einzelner Batteri
 
 [Unterstütze BatteryLab freiwillig](https://buymeacoffee.com/madplayer)
 
+<!-- batterylab-video-tutorial-start -->
+## Video-Tutorial - BatteryLab 2.7.16
+
+[![Video-Tutorial ansehen](docs/images/video-274/01-live-discharge.png)](docs/videos/BatteryLab-Tutorial-DE.mp4)
+
+[**Deutsch ansehen / herunterladen**](docs/videos/BatteryLab-Tutorial-DE.mp4) | [**Watch / download in English**](docs/videos/BatteryLab-Tutorial-EN.mp4)
+
+3:36 - ESP32 flashen, Verbindung einrichten, simulierter Batterietest, historische echte Entladeaufzeichnung, Android-App und automatische PDF-Berichte. KI-Sprecherstimme; einige Abschnitte sind Simulationen. Die englische Fassung zeigt die urspruenglichen deutschen Bildschirmaufnahmen.
+<!-- batterylab-video-tutorial-end -->
+
 **2.6.2:** Korrektur des Phasenwechsels bei kurzzeitiger Reststrommeldung am plausiblen Lade-/Entladeende. Bestätigung durch zwei Stillstandsrahmen innerhalb von maximal fünf Sekunden; STOPP und Schutzgrenzen bleiben aktiv. Firmware 2.6 unverändert.
 
 **2.6.5:** Automatische Wiederherstellung nach Client-Trennung oder Heartbeat-Ausfall, bei Bedarf CH340 neu öffnen. ESP32 neu flashen; kein automatischer Testneustart.

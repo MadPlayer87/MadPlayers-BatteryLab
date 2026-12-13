@@ -14,6 +14,16 @@ BatteryLab is an independent native Windows application for single-cell battery 
 
 [Support BatteryLab voluntarily](https://buymeacoffee.com/madplayer)
 
+<!-- batterylab-video-tutorial-start -->
+## Video tutorial - BatteryLab 2.7.16
+
+[![Watch the video tutorial](docs/images/video-274/01-live-discharge.png)](docs/videos/BatteryLab-Tutorial-EN.mp4)
+
+[**Watch / download in English**](docs/videos/BatteryLab-Tutorial-EN.mp4) | [**Auf Deutsch ansehen / herunterladen**](docs/videos/BatteryLab-Tutorial-DE.mp4)
+
+3:36 - ESP32 flashing, connection setup, simulated battery test, historical real discharge recording, Android app and PDF reports. AI narration; some sequences are simulated. The English edition retains the original German interface footage.
+<!-- batterylab-video-tutorial-end -->
+
 **2.6.2:** Bounded phase-end transition check for transient current reports after a plausible charge/discharge endpoint. Two idle frames within five seconds are required; STOP and safety limits remain active. Firmware 2.6 unchanged.
 
 **2.6.5:** Automatic bridge recovery after client disconnect or lost heartbeat. Reopens CH340 if idle confirmation cannot be obtained; reflash required. No test auto-resume.
