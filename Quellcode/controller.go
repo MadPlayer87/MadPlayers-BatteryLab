@@ -34,7 +34,9 @@ type Controller struct {
 	mu                              sync.Mutex
 	p                               transport
 	remoteMode                      int
-	companionAddress, companionCode string // PC-selected authenticated ESP32 only; never exported
+	companionAddress, companionCode string    // PC-selected authenticated ESP32 only; never exported
+	companionLocalTarget            espDevice // exact selection from the local Windows UI
+	companionLocalCode              string    // never exported; only usable for the selected address
 	connectionEpoch                 uint64
 	companionDiscovered             []espDevice
 	companionDiscoveredAt           time.Time

@@ -983,6 +983,7 @@ func applyAppScan() {
 	ctrl.mu.Lock()
 	stamp := ctrl.companionDiscoveredAt
 	ds := append([]espDevice(nil), ctrl.companionDiscovered...)
+	local := ctrl.companionLocalTarget
 	ctrl.mu.Unlock()
 	if stamp.IsZero() || !stamp.After(lastAppScan) {
 		return
@@ -990,7 +991,7 @@ func applyAppScan() {
 	lastAppScan = stamp
 	prev, had := selectedESP()
 	oldCode := get(idCode)
-	espDevices = mergeLastESP(ds, lastESP)
+	espDevices = mergeLastESP(mergeLastESP(ds, lastESP), local)
 	ccall(sendmsg, controls[idESP], 0x14b, 0, 0)
 	selected := 0
 	for i, d := range espDevices {
@@ -1093,6 +1094,13 @@ func update() {
 	finishESPScan()
 	applyAppSelection()
 	applyAppScan()
+	// Remote selection reuses the exact locally entered Windows code, not a
+	// potentially stale DPAPI entry. Never read Win32 controls on HTTP workers.
+	if d, ok := selectedESP(); ok {
+		ctrl.setCompanionLocalSelection(d, strings.TrimSpace(get(idCode)))
+	} else {
+		ctrl.setCompanionLocalSelection(espDevice{}, "")
+	}
 	updateRestartWait()
 	pollESP()
 	_, hasESP := selectedESP()

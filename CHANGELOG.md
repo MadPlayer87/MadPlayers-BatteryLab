@@ -1,3 +1,7 @@
+# 2.7.20 – Companion device connection repair
+
+- PC-side direct ESP32 discovery, remembered device name and exact locally selected credential; no code transmitted to Android. Bounded read-only readiness wait, single authenticated connect attempt. Specific connection failures, readable device choices, preferred PC selection. Existing safety and signing unchanged, firmware 2.7.12. Physical validation pending.
+
 # 2.7.19 – ESP Wi-Fi reception and LED legend
 
 - Restore visible coloured RSSI bars and dBm in the Windows header without overlapping Updates. Android shows the same ESP Wi-Fi signal and animated RGB LED legend. Missing and stale data are not presented as live. Firmware unchanged.

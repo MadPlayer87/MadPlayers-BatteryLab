@@ -281,7 +281,8 @@ func (s *companionSession) snapshotLocked(c *Controller, out *companionSnapshot)
 	out.Control = true
 	out.Connected = c.p != nil
 	out.CanSelect = c.companionCanSelectLocked()
-	out.ESPConfigured = c.companionAddress != "" && validPairCode(c.companionCode)
+	out.TargetAddress = c.companionScanAddressLocked()
+	out.ESPConfigured = out.TargetAddress != "" && validPairCode(c.companionPCCodeLocked(out.TargetAddress, time.Now()))
 	out.CanConnect = c.companionCanConnectLocked()
 	out.CanDisconnect = c.companionCanDisconnectLocked()
 	out.CanStart = c.webReadyLocked() && c.companionTestControlLocked()
@@ -320,19 +321,19 @@ func (s *companionSession) action(c *Controller, q companionCommand) error {
 	}
 	t := s.ticket
 	if t.token == "" || !equalSecret(t.token, q.Token) || time.Now().After(t.until) {
-		return fmt.Errorf("Freigabe abgelaufen – Daten aktualisieren / Refresh and confirm again")
+		return companionFailure("TICKET_EXPIRED")
 	}
 	s.ticket = companionTicket{} // consume before any command, even when rejected
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if t.p != c.p || t.epoch != c.connectionEpoch {
-		return fmt.Errorf("Verbindung geändert / Connection changed")
+		return companionFailure("CONNECTION_CHANGED")
 	}
 	if q.Code != "" {
 		return fmt.Errorf("ESP32 credentials must be configured on PC")
 	}
 	if q.Action != "stop" && (!t.started.Equal(c.e.Started) || !t.stage.Equal(c.e.StageAt) || t.index != c.e.Index) {
-		return fmt.Errorf("Testzustand geändert / Test state changed")
+		return companionFailure("CONNECTION_CHANGED")
 	}
 	switch q.Action {
 	case "connect":
@@ -449,6 +450,7 @@ func companionHandlerWithSession(c *Controller, username, password string, sessi
 			}
 			c.mu.Lock()
 			canScan := c.companionCanSelectLocked()
+			direct := c.companionScanAddressLocked()
 			c.mu.Unlock()
 			if !canScan {
 				session.mu.Unlock()
@@ -464,7 +466,7 @@ func companionHandlerWithSession(c *Controller, username, password string, sessi
 			session.scanNext = time.Now().Add(3 * time.Second)
 			session.mu.Unlock()
 			defer func() { session.mu.Lock(); session.scanBusy = false; session.mu.Unlock() }()
-			d := scanESP("")
+			d := scanCompanionESP(direct)
 			c.mu.Lock()
 			if !c.companionCanSelectLocked() {
 				c.mu.Unlock()
@@ -506,7 +508,7 @@ func companionHandlerWithSession(c *Controller, username, password string, sessi
 				return
 			}
 			if err := session.action(c, q); err != nil {
-				http.Error(w, "Command rejected; verify PC status before retrying", 409)
+				http.Error(w, companionFailureCode(err), 409)
 				return
 			}
 			w.Header().Set("Content-Type", "application/json")

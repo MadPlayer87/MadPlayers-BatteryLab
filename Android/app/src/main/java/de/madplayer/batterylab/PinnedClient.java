@@ -56,6 +56,16 @@ final class PinnedClient {
         int bytes=password.getBytes(StandardCharsets.UTF_8).length;
         if(bytes<12||bytes>128||password.codePoints().anyMatch(Character::isISOControl))throw new IllegalArgumentException("Password: 12–128 UTF-8 bytes, no control characters");
     }
+    static String commandFailure(String response){
+        String s=response==null?"":response.trim();
+        switch(s){
+            case "TICKET_EXPIRED": case "CONNECTION_CHANGED": case "DEVICE_UNAVAILABLE":
+            case "USB_NOT_FOUND": case "USB_OPEN_FAILED": case "INVALID_ENDPOINT": case "PC_CODE_REQUIRED":
+            case "TCP_UNREACHABLE": case "ESP_AUTH_FAILED": case "ESP_NOT_READY": case "ESP_USB_WAIT":
+            case "BRIDGE_HANDSHAKE_FAILED": case "CONNECT_FAILED": case "COMMAND_REJECTED": return s;
+            default:return "";
+        }
+    }
     private static String request(String address,String fingerprint,String username,String password,String path,String body)throws Exception{
         String ip=host(address);byte[] expected=unhex(pin(fingerprint));
         validateLogin(username,password);
@@ -70,7 +80,7 @@ final class PinnedClient {
         c.setSSLSocketFactory(ssl.getSocketFactory());
         // Identity is the out-of-band pinned certificate, rather than a mutable DHCP IP.
         c.setHostnameVerifier((hostname,session)->{try{if(!ip.equals(hostname))return false;verify((X509Certificate)session.getPeerCertificates()[0],expected);return true;}catch(Exception e){return false;}});
-        c.setInstanceFollowRedirects(false);c.setConnectTimeout(6000);c.setReadTimeout(body==null?5500:12000);c.setUseCaches(false);c.setRequestMethod(body==null?"GET":"POST");
+        c.setInstanceFollowRedirects(false);c.setConnectTimeout(6000);c.setReadTimeout(body==null?(path.equals("/api/app/v1/devices")?9000:5500):14000);c.setUseCaches(false);c.setRequestMethod(body==null?"GET":"POST");
         c.setRequestProperty("Authorization","Basic "+Base64.getEncoder().encodeToString((username+":"+password).getBytes(StandardCharsets.UTF_8)));
         c.setRequestProperty("Accept","application/json");
  c.setRequestProperty("X-BatteryLab-Client",clientId);
@@ -78,7 +88,12 @@ final class PinnedClient {
             if(body!=null){byte[] data=body.getBytes(StandardCharsets.UTF_8);c.setDoOutput(true);c.setFixedLengthStreamingMode(data.length);c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("X-BatteryLab-Action","1");try(java.io.OutputStream out=c.getOutputStream()){out.write(data);}}
             int code=c.getResponseCode();if(code!=200){
                 // Do not echo arbitrary server text or credentials; never retry a command.
-                throw new java.io.IOException("HTTP "+code+(body==null?"":" — check PC and refresh before retrying"));
+                String reason="";
+                if(code==409&&body!=null){try(InputStream in=c.getErrorStream()){
+                    if(in!=null){byte[] data=new byte[128];int n=0,r;while(n<data.length&&(r=in.read(data,n,data.length-n))>0)n+=r;
+                    if(n<data.length)reason=commandFailure(new String(data,0,n,StandardCharsets.UTF_8));}
+                }catch(Exception ignored){}}
+                throw new java.io.IOException(reason.isEmpty()?"HTTP "+code+(body==null?"":" — check PC and refresh before retrying"):reason);
             }
             try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
                 byte[] buf=new byte[4096];int read;while((read=in.read(buf))!=-1){if(out.size()+read>2_000_000)throw new java.io.IOException("Snapshot too large");out.write(buf,0,read);}return new String(out.toByteArray(),StandardCharsets.UTF_8);

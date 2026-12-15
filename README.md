@@ -4,7 +4,7 @@
 
 **Free, open-source battery testing software for the YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.19-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
+![Version](https://img.shields.io/badge/version-2.7.20-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
 
 [🇩🇪 Deutsch](README.de.md) · [User guide (EN)](docs/en/USER-GUIDE.md) · [Firmware / flashing (EN)](docs/en/FLASH.md) · [Troubleshooting](docs/en/TROUBLESHOOTING.md) · [Support the project](SUPPORT.md)
 
@@ -48,6 +48,12 @@ These screenshots come from an actual screen recording on 8 December 2026, showi
 | Network diagnostics | [Screenshot](docs/images/video-274/05-network-diagnostics.png) |
 
 [ESP32-S3 connection overview](docs/en/CONNECTION.md)
+
+## New in 2.7.20: Android-to-PC ESP32 connection repair
+
+- PC discovery also probes the selected/last known ESP32 IP directly, with named remembered entries retained when UDP discovery fails. Android shows the whole device name, IP, and PC-code availability, and prefers the PC's current selection.
+- The PC uses the valid code currently entered in the local Windows selection for that exact address, or the previously authenticated/saved code; no code is sent to or entered in Android. A brief read-only readiness wait is allowed for recovery, followed by at most one authenticated connection attempt. No test starts automatically.
+- Specific safe error identifiers distinguish unavailable USB/COM, TCP reachability, ESP32 readiness, pairing and stale authorization. Existing TLS pin, remote grant, idle/STOP and single-use command safeguards stay in force. Firmware 2.7.12 unchanged; Windows and Android update together. Physical-device validation pending.
 
 ## New in 2.7.19: ESP Wi-Fi reception and LED legend
 

@@ -1,8 +1,10 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"net"
+	"strings"
 	"time"
 )
 
@@ -30,33 +32,33 @@ func (c *Controller) companionSelectLocked(q companionCommand) (err error) {
 		}
 	}()
 	if !c.companionCanSelectLocked() {
-		return fmt.Errorf("Device selection unavailable")
+		return companionFailure("DEVICE_UNAVAILABLE")
 	}
 	switch q.Mode {
 	case "usb":
 		for _, p := range ports() {
 			if q.Address == p {
-				return c.connectLocked(p, 0, "")
+				return c.companionConnectDeviceLocked(p, 0, "")
 			}
 		}
-		return fmt.Errorf("USB port not found")
+		return companionFailure("USB_NOT_FOUND")
 	case "esp", "manual":
 		a, e := companionEndpoint(q.Address)
 		if e != nil {
-			return e
+			return companionFailure("INVALID_ENDPOINT")
 		}
 		if q.Code != "" {
-			return fmt.Errorf("ESP32 credentials must be configured on PC")
+			return companionFailure("PC_CODE_REQUIRED")
 		}
 		code := c.companionPCCodeLocked(a, time.Now())
 		if !validPairCode(code) {
-			return fmt.Errorf("ESP32 am PC einrichten und Code speichern / Configure ESP32 and save code on PC")
+			return companionFailure("PC_CODE_REQUIRED")
 		}
-		return c.connectLocked(a, 1, code)
+		return c.companionConnectDeviceLocked(a, 1, code)
 	case "monitor", "watchdog":
 		a, e := companionEndpoint(q.Address)
 		if e != nil {
-			return e
+			return companionFailure("INVALID_ENDPOINT")
 		}
 		// Legacy TCP is not authenticated. Only allow the existing monitor/STOP
 		// operations remotely (including for a legacy watchdog connection).
@@ -64,9 +66,9 @@ func (c *Controller) companionSelectLocked(q companionCommand) (err error) {
 		if q.Mode == "watchdog" {
 			mode = 1
 		}
-		return c.connectLocked(a, mode, "")
+		return c.companionConnectDeviceLocked(a, mode, "")
 	default:
-		return fmt.Errorf("Invalid device mode")
+		return companionFailure("INVALID_ENDPOINT")
 	}
 }
 func (c *Controller) companionTestControlLocked() bool {
@@ -80,7 +82,7 @@ func (c *Controller) companionTestControlLocked() bool {
 }
 func (c *Controller) companionConnectionLocked(out *companionSnapshot) {
 	out.CanSelect = false
-	out.TargetAddress = c.companionAddress
+	out.TargetAddress = c.companionScanAddressLocked()
 	out.ConnectionAddress = ""
 	if c.p != nil {
 		out.ConnectionAddress = c.name
@@ -147,6 +149,9 @@ func (c *Controller) companionPCCodeLocked(address string, now time.Time) string
 	if a, err := companionEndpoint(address); err != nil || a != address {
 		return ""
 	}
+	if address == c.companionLocalTarget.Address && validPairCode(c.companionLocalCode) {
+		return c.companionLocalCode
+	}
 	if address == c.companionAddress && validPairCode(c.companionCode) {
 		return c.companionCode
 	}
@@ -170,10 +175,17 @@ func (c *Controller) companionScanLocked(devices []espDevice, now time.Time) []c
 			c.companionDiscovered = append(c.companionDiscovered, d)
 		}
 	}
-	ds := mergeLastESP(append([]espDevice(nil), c.companionDiscovered...), espDevice{Address: c.companionAddress})
-	if last := loadLastESP(); last.Address != "" {
-		ds = mergeLastESP(ds, last)
+	// Merge named PC/remembered selections before the address-only fallback.
+	// Never replace a live discovery result with cached metadata.
+	ds := append([]espDevice(nil), c.companionDiscovered...)
+	last := loadLastESP()
+	local := c.companionLocalTarget
+	if local.Name == "" && local.Address == last.Address {
+		local.Name = last.Name
 	}
+	ds = mergeLastESP(ds, local)
+	ds = mergeLastESP(ds, last)
+	ds = mergeLastESP(ds, espDevice{Address: c.companionAddress})
 	out := make([]companionDevice, 0, len(ds))
 	for _, d := range ds {
 		if _, e := companionEndpoint(d.Address); e == nil {
@@ -181,4 +193,136 @@ func (c *Controller) companionScanLocked(devices []espDevice, now time.Time) []c
 		}
 	}
 	return out
+}
+
+// A local selection is copied from the Windows UI thread, not from the phone.
+// This also supports a valid code entered on the PC but not persisted to DPAPI.
+func (c *Controller) setCompanionLocalSelection(d espDevice, code string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	a, err := companionEndpoint(d.Address)
+	if c.maintenance || err != nil {
+		c.companionLocalTarget, c.companionLocalCode = espDevice{}, ""
+		return
+	}
+	d.Address = a
+	if !validESPName(d.Name) {
+		d.Name = ""
+	}
+	if !validPairCode(code) {
+		code = ""
+	}
+	c.companionLocalTarget, c.companionLocalCode = d, code
+}
+
+// The PC's current selection is also used for unicast discovery, like Windows.
+func (c *Controller) companionScanAddressLocked() string {
+	for _, a := range []string{c.companionLocalTarget.Address, c.companionAddress} {
+		if normalized, err := companionEndpoint(a); err == nil {
+			return normalized
+		}
+	}
+	if a, err := companionEndpoint(loadLastESP().Address); err == nil {
+		return a
+	}
+	return ""
+}
+
+func scanCompanionESP(direct string) discoveryReport {
+	r := scanESP(direct)
+	if direct == "" {
+		return r
+	}
+	for _, d := range r.Devices {
+		if d.Address == direct {
+			return r
+		}
+	}
+	// A direct status probe uses the OS routing table, independently of broadcast
+	// routes. The response is informational only; TCP still requires HMAC.
+	if v, err := queryESPStatus(espDevice{Address: direct}); err == nil {
+		state := v.State
+		if state == "CONNECTED" || state == "SYNC" {
+			state = "BUSY"
+		}
+		r.Devices = append(r.Devices, espDevice{Name: v.Name, Address: v.Address, State: state})
+		r.Sent = true
+	}
+	return r
+}
+
+// Only these deliberately limited failure identifiers can be sent to a phone.
+// Do not expose raw network/OS errors, device secrets or filesystem paths.
+type companionFailure string
+
+func (e companionFailure) Error() string { return string(e) }
+func companionFailureCode(err error) string {
+	var e companionFailure
+	if errors.As(err, &e) {
+		return string(e)
+	}
+	return "COMMAND_REJECTED"
+}
+func companionTransportFailure(err error, mode int, authenticated bool) companionFailure {
+	if mode == 0 {
+		return "USB_OPEN_FAILED"
+	}
+	var op *net.OpError
+	if errors.As(err, &op) && op.Op == "dial" {
+		return "TCP_UNREACHABLE"
+	}
+	switch {
+	case authenticated && strings.Contains(err.Error(), "Gegenstelle nicht authentifiziert"):
+		return "ESP_AUTH_FAILED"
+	case authenticated && strings.Contains(err.Error(), "Authentifizierung nicht erkannt"):
+		return "ESP_NOT_READY"
+	case strings.Contains(err.Error(), "kein gültiger Handshake"):
+		return "BRIDGE_HANDSHAKE_FAILED"
+	default:
+		return "CONNECT_FAILED"
+	}
+}
+
+// Only poll read-only readiness while a bridge is recovering. If UDP is
+// unavailable, proceed with exactly one authenticated TCP attempt, as on PC.
+// This does not auto-retry a command or bypass the firmware's idle gate.
+func companionWaitReady(address string, query func(espDevice) (espStatus, error), pause func(time.Duration)) error {
+	for i := 0; i < 3; i++ {
+		status, err := query(espDevice{Address: address})
+		if err != nil {
+			if i == 0 {
+				return nil
+			}
+			return companionFailure("ESP_NOT_READY")
+		}
+		switch status.State {
+		case "READY", "UNVERIFIED":
+			return nil
+		case "USB-WAIT":
+			return companionFailure("ESP_USB_WAIT")
+		case "BUSY", "CONNECTED", "RECOVERING", "SYNC":
+			if i < 2 {
+				pause(350 * time.Millisecond)
+				continue
+			}
+			return companionFailure("ESP_NOT_READY")
+		default:
+			return companionFailure("ESP_NOT_READY")
+		}
+	}
+	return companionFailure("ESP_NOT_READY")
+}
+func (c *Controller) companionConnectDeviceLocked(address string, mode int, code string) error {
+	if mode == 1 && validPairCode(code) {
+		if err := companionWaitReady(address, queryESPStatus, time.Sleep); err != nil {
+			c.note = "App-Verbindung abgelehnt / App connection rejected: " + companionFailureCode(err)
+			return err
+		}
+	}
+	if err := c.connectLocked(address, mode, code); err != nil {
+		reason := companionTransportFailure(err, mode, validPairCode(code))
+		c.note = "App-Verbindung abgelehnt / App connection rejected: " + string(reason)
+		return reason
+	}
+	return nil
 }

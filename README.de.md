@@ -4,7 +4,7 @@
 
 **Freie, quelloffene Software für den Batterietester YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.19-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
+![Version](https://img.shields.io/badge/version-2.7.20-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
 
 [🇬🇧 English](README.md) · [Bedienungsanleitung](docs/de/BEDIENUNG.md) · [ESP32-Flash-Anleitung](docs/de/FLASH.md) · [Fehlerbehebung](docs/de/FEHLERBEHEBUNG.md) · [Projekt unterstützen](SUPPORT.md)
 
@@ -48,6 +48,12 @@ Die folgenden Aufnahmen stammen aus einer echten Bildschirmaufzeichnung vom 8. D
 | Netzwerkdiagnose | [Screenshot](docs/images/video-274/05-network-diagnostics.png) |
 
 [ESP32-S3 Anschlussübersicht](docs/de/ANSCHLUSS.md)
+
+## Neu in 2.7.20: ESP32-Verbindung aus der Android-App
+
+- Die PC-Suche fragt auch die ausgewählte bzw. letzte bekannte ESP32-IP direkt ab. Der Gerätename bleibt bei fehlender UDP-Antwort erhalten. Die App zeigt Name, IP und PC-Code-Verfügbarkeit vollständig an und bevorzugt die PC-Auswahl.
+- Der aktuell am PC eingetragene gültige Code wird für genau diese Adresse verwendet; alternativ der bereits authentifizierte oder gespeicherte Code. Kein Code im Handy. Kurze reine Statusabfrage bei der Wiederherstellung, danach höchstens ein authentifizierter Verbindungsversuch. Kein automatischer Teststart.
+- Konkrete Fehlermeldungen für USB/COM, TCP, ESP32-Bereitschaft, Authentifizierung und abgelaufene Freigabe. Schutzprüfungen, TLS und Einmal-Tokens bleiben erhalten. Firmware 2.7.12 unverändert. PC und App gemeinsam aktualisieren; Praxistest steht aus.
 
 ## Neu in 2.7.19: ESP-WLAN-Empfang und LED-Legende
 

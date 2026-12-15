@@ -9,13 +9,13 @@ import (
 func (c *Controller) restoreCompanionTarget(address, code string) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if a, err := normalizeESPAddress(address); err == nil && validPairCode(code) && c.p == nil {
+	if a, err := companionEndpoint(address); err == nil && validPairCode(code) && c.p == nil {
 		c.companionAddress, c.companionCode = a, code
 		c.connectionEpoch++
 	}
 }
 func (c *Controller) companionCanConnectLocked() bool {
-	return c.companionCanSelectLocked() && c.companionAddress != "" && validPairCode(c.companionCode)
+	return c.companionCanSelectLocked() && c.companionAddress != "" && validPairCode(c.companionPCCodeLocked(c.companionAddress, time.Now()))
 }
 func (c *Controller) companionCanDisconnectLocked() bool {
 	return c.p != nil && !c.demo && !c.e.Running && !c.resetPending && !c.stopUnconfirmed && !c.maintenance && (c.last == nil || c.webReadyLocked())
@@ -24,9 +24,9 @@ func (c *Controller) companionLinkLocked(action string) error {
 	switch action {
 	case "connect":
 		if !c.companionCanConnectLocked() {
-			return fmt.Errorf("ESP32-Verbindung nicht verfügbar; PC prüfen / ESP32 connection unavailable; check PC")
+			return companionFailure("DEVICE_UNAVAILABLE")
 		}
-		return c.connectLocked(c.companionAddress, 1, c.companionCode)
+		return c.companionConnectDeviceLocked(c.companionAddress, 1, c.companionPCCodeLocked(c.companionAddress, time.Now()))
 	case "disconnect":
 		if !c.companionCanDisconnectLocked() {
 			return fmt.Errorf("Zuerst STOPP und Stillstand bestätigen / Stop first and verify idle")
@@ -48,6 +48,7 @@ func (c *Controller) beginMaintenance() bool {
 	c.maintenance = true
 	c.connectionEpoch++
 	c.companionAddress, c.companionCode = "", ""
+	c.companionLocalTarget, c.companionLocalCode = espDevice{}, ""
 	c.companionDiscovered = nil
 	c.companionDiscoveredAt = time.Time{}
 	return true
