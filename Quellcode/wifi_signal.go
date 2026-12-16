@@ -1,6 +1,9 @@
 package main
 
-import "time"
+import (
+	"fmt"
+	"time"
+)
 
 // Four approximate quality bands for visual orientation, not a link guarantee.
 func wifiBars(rssi int) int {
@@ -24,10 +27,32 @@ func espWifiBars(s espStatus, now time.Time) int {
 	return wifiBars(s.RSSI)
 }
 
-// Header controls end at x=1097. Narrow windows use the diagnostic row.
+// The same four bands and labels are used by the header and live status window.
+type wifiPresentation struct {
+	Bars  int
+	Label string
+	LAN   bool
+}
+
+func espWifiPresentation(s espStatus, now time.Time, lang string) wifiPresentation {
+	if s.fresh(now) && s.Detailed && s.Link == "LAN" {
+		return wifiPresentation{Label: "LAN / PoE", LAN: true}
+	}
+	n := espWifiBars(s, now)
+	prefix := dialogLanguage(lang, "WLAN ", "Wi-Fi ")
+	if n == 0 {
+		return wifiPresentation{Label: prefix + "— dBm"}
+	}
+	quality := []string{"", dialogLanguage(lang, "Schwach", "Weak"), dialogLanguage(lang, "Mittel", "Fair"), dialogLanguage(lang, "Gut", "Good"), dialogLanguage(lang, "Sehr gut", "Excellent")}[n]
+	return wifiPresentation{Bars: n, Label: fmt.Sprintf("%s%d dBm · %s", prefix, s.RSSI, quality)}
+}
+
+// Header controls end at x=1097. Reserve a full-width signal field.
+const wifiHeaderWidth = 250
+
 func wifiHeaderPosition(w int) (x, y, diagnosticWidth int) {
-	if w >= 1260 {
+	if w >= 1110+wifiHeaderWidth+10 {
 		return 1110, 39, w - 322
 	}
-	return w - 140, 93, w - 140 - 310 - 12
+	return w - wifiHeaderWidth - 8, 92, w - wifiHeaderWidth - 8 - 310 - 12
 }

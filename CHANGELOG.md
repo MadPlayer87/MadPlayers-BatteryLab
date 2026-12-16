@@ -1,3 +1,12 @@
+# 2.7.22 – Windows Wi-Fi indicator
+
+- Match the Android-style rounded Wi-Fi icon and four colored signal bars in both Windows views; show dBm and quality, suppress stale data and distinguish LAN/PoE.
+- No firmware or tester-control changes.
+
+# 2.7.21 – Shared early-stop decision
+
+- Companion foreground decision dialog with explicit continue/abort and Later. Shared PC decision ID, fresh idle and single-use ticket validation. Windows review closes when resolved elsewhere. Firmware unchanged.
+
 # 2.7.20 – Companion device connection repair
 
 - PC-side direct ESP32 discovery, remembered device name and exact locally selected credential; no code transmitted to Android. Bounded read-only readiness wait, single authenticated connect attempt. Specific connection failures, readable device choices, preferred PC selection. Existing safety and signing unchanged, firmware 2.7.12. Physical validation pending.

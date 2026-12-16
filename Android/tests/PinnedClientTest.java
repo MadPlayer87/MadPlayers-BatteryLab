@@ -8,6 +8,7 @@ public class PinnedClientTest { public static void main(String[] args) throws Ex
  for(String u:new String[]{"","space name","x:y","ä"}){try{PinnedClient.validateLogin(u,"valid-password-123");throw new AssertionError(u);}catch(IllegalArgumentException expected){}}
  for(String pw:new String[]{"short","test-password\n123","x".repeat(129)}){try{PinnedClient.validateLogin("battery",pw);throw new AssertionError();}catch(IllegalArgumentException expected){}}
  if(!PinnedClient.commandFailure("ESP_AUTH_FAILED\n").equals("ESP_AUTH_FAILED"))throw new AssertionError("missing safe error");
+ for(String code:new String[]{"DECISION_CHANGED","DECISION_UNAVAILABLE"})if(!PinnedClient.commandFailure(code+"\n").equals(code))throw new AssertionError("missing decision error");
  for(String bad:new String[]{"secret=abcdef","ESP_AUTH_FAILED extra","",null})if(!PinnedClient.commandFailure(bad).isEmpty())throw new AssertionError("arbitrary error accepted");
  System.out.println("Endpoint, fingerprint and login validation: PASS");
  }}

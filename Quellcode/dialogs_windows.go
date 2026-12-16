@@ -24,6 +24,7 @@ type dialogData struct {
 	cardCols, cardRows int
 	bodyWin            uintptr
 	live               func() (string, dialogVisual)
+	valid              func() bool
 }
 
 var dialogs = map[uintptr]*dialogData{}
@@ -210,7 +211,7 @@ func modalDialogOpen() bool {
 	}
 	return false
 }
-func showDialog(owner uintptr, title, body string, choices []dialogChoice, primary, defaultID int, visual dialogVisual, live func() (string, dialogVisual)) int {
+func showDialog(owner uintptr, title, body string, choices []dialogChoice, primary, defaultID int, visual dialogVisual, live func() (string, dialogVisual), guards ...func() bool) int {
 	if !dialogClassRegistered {
 		wc := wndclass{Size: uint32(unsafe.Sizeof(wndclass{})), Proc: dialogCallback, Instance: inst, Cursor: ccall(up("LoadCursorW"), 0, 32512), Class: ptr("BatteryLabThemedDialog")}
 		if ccall(up("RegisterClassExW"), uintptr(unsafe.Pointer(&wc))) == 0 {
@@ -272,6 +273,9 @@ func showDialog(owner uintptr, title, body string, choices []dialogChoice, prima
 		return 2
 	}
 	d := &dialogData{result: 2, title: title, body: body, choices: choices, primary: primary, visual: visual, cardCols: cols, cardRows: rows, live: live}
+	if len(guards) > 0 {
+		d.valid = guards[0]
+	}
 	dialogs[h] = d
 	var cr rect
 	ccall(getrect, h, uintptr(unsafe.Pointer(&cr)))
@@ -322,6 +326,12 @@ func showDialog(owner uintptr, title, body string, choices []dialogChoice, prima
 		}
 		return 1
 	}
+	if d.valid != nil {
+		if !d.valid() || ccall(up("SetTimer"), h, 2, 250, 0) == 0 {
+			d.result = -1
+			ccall(up("DestroyWindow"), h)
+		}
+	}
 	var m msg
 	for !d.closed {
 		n := int32(ccall(up("GetMessageW"), uintptr(unsafe.Pointer(&m)), 0, 0, 0))
@@ -354,6 +364,13 @@ func dialogWnd(h uintptr, m uint32, w, l uintptr) uintptr {
 	d := dialogs[h]
 	switch m {
 	case 0x113:
+		if d != nil && d.valid != nil && w == 2 {
+			if !d.valid() {
+				d.result = -1
+				ccall(up("DestroyWindow"), h)
+			}
+			return 0
+		}
 		if d != nil && d.live != nil && w == 1 {
 			body, visual := d.live()
 			if d.cardRows == 0 {
@@ -378,6 +395,11 @@ func dialogWnd(h uintptr, m uint32, w, l uintptr) uintptr {
 			return 0
 		}
 	case 0x111:
+		if d != nil && d.valid != nil && !d.valid() {
+			d.result = -1
+			ccall(up("DestroyWindow"), h)
+			return 0
+		}
 		if d != nil && w>>16 == 0 {
 			for _, b := range d.choices {
 				if int(w&0xffff) == b.id {
@@ -393,6 +415,9 @@ func dialogWnd(h uintptr, m uint32, w, l uintptr) uintptr {
 	case 0x2:
 		if d != nil {
 			d.closed = true
+			if d.valid != nil {
+				ccall(up("KillTimer"), h, 2)
+			}
 			if d.live != nil {
 				ccall(up("KillTimer"), h, 1)
 				delete(dialogs, h)
@@ -497,9 +522,13 @@ func paintDialogVisual(dc uintptr, w, h int, d *dialogData) {
 		fill(dc, x+1, y+1, cw-2, 78, white)
 		fill(dc, x+1, y+1, 3, 78, color)
 		txtRaw(dc, x+12, y+7, short(c.Label, (cw-24)/7), fontSmall, muted)
-		txtRaw(dc, x+12, y+26, short(c.Value, (cw-24)/12), fontTitle, color)
+		if d.visual.Wifi != nil && i == 3 {
+			drawWifi(dc, x+12, y+28, *d.visual.Wifi, false)
+		} else {
+			txtRaw(dc, x+12, y+26, short(c.Value, (cw-24)/12), fontTitle, color)
+		}
 		txtRaw(dc, x+12, y+53, short(c.Detail, (cw-24)/7), fontSmall, ink)
-		if c.Progress != nil {
+		if c.Progress != nil && !(d.visual.Wifi != nil && i == 3) {
 			fill(dc, x+12, y+71, cw-24, 4, grid)
 			fill(dc, x+12, y+71, int(float64(cw-24)*(*c.Progress)), 4, color)
 		}

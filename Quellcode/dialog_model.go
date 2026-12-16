@@ -15,6 +15,7 @@ type dialogCard struct {
 type dialogVisual struct {
 	Kind, Eyebrow string
 	Cards         []dialogCard
+	Wifi          *wifiPresentation
 }
 
 func dialogLanguage(lang, de, en string) string {
@@ -37,13 +38,13 @@ func earlyVisual(lang string, peakV, targetV, peakA, targetA, endA float64) dial
 		{t("Spitzenstrom", "Peak current"), fmt.Sprintf("%.2f A", peakA), detail, "green", fraction},
 		{t("Endstrom", "End current"), fmt.Sprintf("%.2f A", endA), t("Nicht bestätigt", "Not confirmed"), "warning", nil},
 		{t("Gerätestatus", "Device status"), t("Stillstand", "Idle"), t("Vor Freigabe bestätigt", "Confirmed before review"), "green", nil},
-	}}
+	}, nil}
 }
 func startVisual(p Plan, mode, lang string) dialogVisual {
 	t := func(de, en string) string { return dialogLanguage(lang, de, en) }
 	c := dialogCard{t("Laden", "Charge"), fmt.Sprintf("%.2f A · %.3f V", p.ChargeA, p.ChargeV), fmt.Sprintf(t("Endstrom %.2f A", "End current %.2f A"), p.EndA), "green", nil}
 	d := dialogCard{t("Entladen", "Discharge"), fmt.Sprintf("%.2f A · %.3f V", p.DischargeA, p.DischargeV), t("Bis zur Abschaltspannung", "To cutoff voltage"), "warning", nil}
-	v := dialogVisual{"confirm", t("TESTVORBEREITUNG", "TEST PREPARATION"), nil}
+	v := dialogVisual{"confirm", t("TESTVORBEREITUNG", "TEST PREPARATION"), nil, nil}
 	switch mode {
 	case "charge":
 		v.Cards = []dialogCard{c}
@@ -63,7 +64,7 @@ func clearVisual(lang string) dialogVisual {
 	return dialogVisual{"confirm", t("TESTVORBEREITUNG · CLEAR", "TEST PREPARATION · CLEAR"), []dialogCard{
 		{t("Gerätezähler", "Device counters"), "Ah / Wh → 0", t("Echter Gerätebefehl 08", "Device command 08"), "green", nil},
 		{t("Messdaten", "Measurements"), t("Archivieren", "Archive"), t("Vor dem Rücksetzen", "Before reset"), "blue", nil},
-	}}
+	}, nil}
 }
 
 func espVisual(s espStatus, now time.Time, lang string) dialogVisual {
@@ -80,8 +81,7 @@ func espVisual(s espStatus, now time.Time, lang string) dialogVisual {
 	link := dialogCard{t("Netzwerk", "Network"), s.Link, t("Kein WLAN-Messwert", "No Wi-Fi reading"), "blue", nil}
 	if s.Link == "LAN" {
 		link.Value = "LAN / PoE"
-	} else if s.HasRSSI {
-		b := wifiBars(s.RSSI)
+	} else if b := espWifiBars(s, now); b > 0 {
 		fraction := float64(b) / 4
 		link.Value = fmt.Sprintf("%d dBm", s.RSSI)
 		link.Detail = fmt.Sprintf(t("WLAN · %d von 4 Balken", "Wi-Fi · %d of 4 bars"), b)
@@ -94,6 +94,8 @@ func espVisual(s espStatus, now time.Time, lang string) dialogVisual {
 		}
 		link.Progress = &fraction
 	}
+	signal := espWifiPresentation(s, now, lang)
+	v.Wifi = &signal
 	v.Cards = append(v.Cards, link)
 	return v
 }
@@ -106,6 +108,8 @@ func liveESPDetails(d espDevice, selected bool, s espStatus, connected, restarti
 		s = espStatus{}
 	}
 	visual := espVisual(s, now, lang)
+	signal := espWifiPresentation(s, now, lang)
+	visual.Wifi = &signal
 	state := s.shortText(connected, now)
 	if !selected {
 		state = t("Kein ESP32 ausgewählt", "No ESP32 selected")

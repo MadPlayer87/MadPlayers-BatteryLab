@@ -4,7 +4,7 @@
 
 **Free, open-source battery testing software for the YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.20-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
+![Version](https://img.shields.io/badge/version-2.7.22-blue) ![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20x64-0078D4) ![License](https://img.shields.io/badge/license-MIT-green) ![Status](https://img.shields.io/badge/status-update%20in%20validation-blue)
 
 [🇩🇪 Deutsch](README.de.md) · [User guide (EN)](docs/en/USER-GUIDE.md) · [Firmware / flashing (EN)](docs/en/FLASH.md) · [Troubleshooting](docs/en/TROUBLESHOOTING.md) · [Support the project](SUPPORT.md)
 
@@ -48,6 +48,15 @@ These screenshots come from an actual screen recording on 8 December 2026, showi
 | Network diagnostics | [Screenshot](docs/images/video-274/05-network-diagnostics.png) |
 
 [ESP32-S3 connection overview](docs/en/CONNECTION.md)
+
+## New in 2.7.22: Windows Wi-Fi indicator
+
+- Rounded Wi-Fi arcs, four colored bars, dBm and signal quality in the Windows header and live ESP32 status window. Existing Android indicator and firmware 2.7.12 unchanged.
+
+## New in 2.7.21: Early-stop decision in the Android app
+
+- The early-charge-stop review is shown in the foreground app with measured peak/target values, end current and safety warning. Continue or abort only with explicit PC permission and fresh confirmed idle data. Later/closing does not decide anything.
+- Both interfaces share one authoritative PC decision. Stale or duplicate answers are rejected; the Windows dialog closes when the decision is resolved elsewhere. Local settings, flashing and administrative dialogs remain on the PC. No automatic restart or retry. Firmware 2.7.12 unchanged; update app and PC together. Practical UI/hardware validation pending.
 
 ## New in 2.7.20: Android-to-PC ESP32 connection repair
 

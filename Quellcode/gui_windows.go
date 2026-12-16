@@ -968,8 +968,11 @@ func checkEarlyDialog() {
 	if d.PeakV > d.TargetV+.020001 {
 		body = bilingual("WARNUNG: Die gemessene Spannung lag über dem eingestellten Grenzwert. Ladegerät, Spannungsmessung und Zelle prüfen. Nicht als reguläre Vollladung werten.\n\n", "WARNING: The measured voltage exceeded the programmed limit. Check the tester, voltage measurement and cell. Do not treat this as a normal full charge.\n\n") + body
 	}
-	choice := showVisualChoice(hwnd, bilingual("Ladeende ohne bestätigten Endstrom", "Charge stopped without confirmed end current"), body, []dialogChoice{{6, bilingual("Zyklus fortsetzen", "Continue cycle")}, {7, bilingual("Zyklus abbrechen", "Abort cycle")}}, 6, 7, earlyVisual(language(), d.PeakV, d.TargetV, d.PeakA, d.TargetA, d.EndA))
-	if err := ctrl.reviewEarly(d.DecisionAt, choice == 6); err != nil {
+	choice := showDialog(hwnd, bilingual("Ladeende ohne bestätigten Endstrom", "Charge stopped without confirmed end current"), body, []dialogChoice{{6, bilingual("Zyklus fortsetzen", "Continue cycle")}, {7, bilingual("Zyklus abbrechen", "Abort cycle")}}, 6, 7, earlyVisual(language(), d.PeakV, d.TargetV, d.PeakA, d.TargetA, d.EndA), nil, func() bool { return ctrl.earlyDecisionPending(d.DecisionAt) })
+	if choice == -1 {
+		return
+	}
+	if err := ctrl.reviewEarly(d.DecisionAt, choice == 6); err != nil && err != errEarlyDecisionChanged {
 		alert(err.Error())
 	}
 }
@@ -1478,11 +1481,11 @@ func draw(dc uintptr, w, h int) {
 		}
 		wx, wy, diagnosticWidth := wifiHeaderPosition(w)
 		diagnostic := ds.diagnosticsText(now, language())
-		if wy == 93 {
+		if wy == 92 {
 			diagnostic = short(diagnostic, int(math.Max(8, float64(diagnosticWidth)/7)))
 		}
 		txtRaw(dc, 310, 93, diagnostic, fontSmall, colorForESPDiagnostics(ds, now))
-		drawWifi(dc, wx, wy, ds, now)
+		drawWifi(dc, wx, wy, espWifiPresentation(ds, now, language()), wy < 92)
 		if w > 1340 {
 			txtRaw(dc, 1140, 68, short(ds.Name+" · "+d.Address, (w-1150)/7), fontSmall, headerText)
 		}

@@ -4,7 +4,7 @@
 
 **Freie, quelloffene Software für den Batterietester YPSDZ-0550.**
 
-![Version](https://img.shields.io/badge/version-2.7.20-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
+![Version](https://img.shields.io/badge/version-2.7.22-blue) ![Lizenz](https://img.shields.io/badge/Lizenz-MIT-green) ![Status](https://img.shields.io/badge/Status-Update%20in%20validation-blue)
 
 [🇬🇧 English](README.md) · [Bedienungsanleitung](docs/de/BEDIENUNG.md) · [ESP32-Flash-Anleitung](docs/de/FLASH.md) · [Fehlerbehebung](docs/de/FEHLERBEHEBUNG.md) · [Projekt unterstützen](SUPPORT.md)
 
@@ -48,6 +48,15 @@ Die folgenden Aufnahmen stammen aus einer echten Bildschirmaufzeichnung vom 8. D
 | Netzwerkdiagnose | [Screenshot](docs/images/video-274/05-network-diagnostics.png) |
 
 [ESP32-S3 Anschlussübersicht](docs/de/ANSCHLUSS.md)
+
+## Neu in 2.7.22: WLAN-Anzeige in Windows
+
+- Gebogene WLAN-Bögen, vier farbige Balken, dBm und Empfangsbewertung in der Windows-Kopfzeile und im ESP32-Live-Statusfenster. Android-Anzeige und Firmware 2.7.12 unverändert.
+
+## Neu in 2.7.21: Frühstopp-Entscheidung in der Android-App
+
+- Der native Frühstopp-Dialog erscheint auch in der geöffneten App mit Spitzen-/Sollwerten, Endstrom und Warnhinweis. Fortsetzen oder Abbrechen nur nach expliziter PC-Freigabe und frischen Stillstandsdaten. Später/Schließen entscheidet nichts.
+- Beide Oberflächen verwenden dieselbe serverseitige Entscheidung. Eine veraltete oder doppelte Bestätigung wird verworfen; der Windows-Dialog schließt bei anderweitig erledigter Entscheidung. Lokale Einstellungen, Firmware- und Administrationsdialoge bleiben am PC. Kein automatischer Neustart oder Retry. Firmware 2.7.12 unverändert; App und PC zusammen aktualisieren. Praktischer UI-/Hardwaretest ausstehend.
 
 ## Neu in 2.7.20: ESP32-Verbindung aus der Android-App
 

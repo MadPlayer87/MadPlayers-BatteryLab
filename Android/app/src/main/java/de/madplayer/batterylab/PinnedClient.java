@@ -59,6 +59,7 @@ final class PinnedClient {
     static String commandFailure(String response){
         String s=response==null?"":response.trim();
         switch(s){
+            case "DECISION_CHANGED": case "DECISION_UNAVAILABLE":
             case "TICKET_EXPIRED": case "CONNECTION_CHANGED": case "DEVICE_UNAVAILABLE":
             case "USB_NOT_FOUND": case "USB_OPEN_FAILED": case "INVALID_ENDPOINT": case "PC_CODE_REQUIRED":
             case "TCP_UNREACHABLE": case "ESP_AUTH_FAILED": case "ESP_NOT_READY": case "ESP_USB_WAIT":

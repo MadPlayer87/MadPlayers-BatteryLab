@@ -151,6 +151,8 @@ type companionSnapshot struct {
 	ETA                                                          PhaseETA
 	Results                                                      []Result
 	CycleProtocol                                                string
+	EarlyStop                                                    *EarlyChargeStop `json:",omitempty"`
+	CanReviewEarly                                               bool
 	Control, CanStart, CanStop, CanClear, CanSkip                bool
 	CanConnect, CanDisconnect                                    bool
 	ESPConfigured                                                bool
@@ -168,12 +170,12 @@ type companionSnapshot struct {
 // A capability is short lived, single use and bound to the exact controller
 // connection and phase observed by the phone. Commands are never retried.
 type companionTicket struct {
-	token          string
-	until          time.Time
-	p              transport
-	started, stage time.Time
-	index          int
-	epoch          uint64
+	token                   string
+	until                   time.Time
+	p                       transport
+	started, stage, earlyAt time.Time
+	index                   int
+	epoch                   uint64
 }
 
 const companionClientTTL = 12 * time.Second
@@ -275,6 +277,12 @@ func (s *companionSession) snapshotLocked(c *Controller, out *companionSnapshot)
 		return
 	}
 	out.Plan, out.Index, out.ResetPending = c.e.Plan, c.e.Index, c.resetPending
+	out.EarlyStop, out.CanReviewEarly = nil, false
+	earlyAt := c.earlyDecisionAtLocked()
+	if !earlyAt.IsZero() {
+		d := *c.e.EarlyStop
+		out.EarlyStop = &d
+	}
 	if !s.control {
 		return
 	}
@@ -288,16 +296,17 @@ func (s *companionSession) snapshotLocked(c *Controller, out *companionSnapshot)
 	out.CanStart = c.webReadyLocked() && c.companionTestControlLocked()
 	out.CanClear = out.CanStart
 	out.CanStop = c.p != nil
+	out.CanReviewEarly = c.companionEarlyReadyLocked(time.Now())
 	out.CanSkip = c.p != nil && c.companionTestControlLocked() && c.e.Running && c.e.State == "Ruhepause" && !c.resetPending && !c.stopUnconfirmed && c.last != nil && idleSample(*c.last) && time.Since(c.last.At) >= 0 && time.Since(c.last.At) <= 5*time.Second
 	// Retain a token across polling only for the same connection/phase.
 	t := s.ticket
-	if t.token == "" || time.Now().After(t.until) || t.p != c.p || t.epoch != c.connectionEpoch || !t.started.Equal(c.e.Started) || !t.stage.Equal(c.e.StageAt) || t.index != c.e.Index {
+	if t.token == "" || time.Now().After(t.until) || t.p != c.p || t.epoch != c.connectionEpoch || !t.started.Equal(c.e.Started) || !t.stage.Equal(c.e.StageAt) || t.index != c.e.Index || !t.earlyAt.Equal(earlyAt) {
 		var b [32]byte
 		if _, err := rand.Read(b[:]); err != nil {
 			s.ticket = companionTicket{}
 			return
 		}
-		t = companionTicket{hex.EncodeToString(b[:]), time.Now().Add(5 * time.Minute), c.p, c.e.Started, c.e.StageAt, c.e.Index, c.connectionEpoch}
+		t = companionTicket{hex.EncodeToString(b[:]), time.Now().Add(5 * time.Minute), c.p, c.e.Started, c.e.StageAt, earlyAt, c.e.Index, c.connectionEpoch}
 		s.ticket = t
 	}
 	out.Token = t.token
@@ -308,6 +317,7 @@ type companionCommand struct {
 	Address, Code       string
 	Plan                Plan
 	Confirm, Clear      bool
+	DecisionAt          time.Time
 }
 
 func (s *companionSession) action(c *Controller, q companionCommand) error {
@@ -332,10 +342,21 @@ func (s *companionSession) action(c *Controller, q companionCommand) error {
 	if q.Code != "" {
 		return fmt.Errorf("ESP32 credentials must be configured on PC")
 	}
-	if q.Action != "stop" && (!t.started.Equal(c.e.Started) || !t.stage.Equal(c.e.StageAt) || t.index != c.e.Index) {
+	if q.Action != "stop" && (!t.started.Equal(c.e.Started) || !t.stage.Equal(c.e.StageAt) || t.index != c.e.Index || !t.earlyAt.Equal(c.earlyDecisionAtLocked())) {
 		return companionFailure("CONNECTION_CHANGED")
 	}
 	switch q.Action {
+	case "early_continue", "early_abort":
+		if q.DecisionAt.IsZero() || !q.DecisionAt.Equal(t.earlyAt) || !q.DecisionAt.Equal(c.earlyDecisionAtLocked()) {
+			return companionFailure("DECISION_CHANGED")
+		}
+		if !c.companionEarlyReadyLocked(time.Now()) {
+			return companionFailure("DECISION_UNAVAILABLE")
+		}
+		if err := c.reviewEarlyLocked(q.DecisionAt, q.Action == "early_continue"); err != nil {
+			return companionFailure("DECISION_UNAVAILABLE")
+		}
+		return nil
 	case "connect":
 		if q.Mode != "" {
 			return c.companionSelectLocked(q)

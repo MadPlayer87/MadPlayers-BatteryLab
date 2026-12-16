@@ -3,58 +3,79 @@
 package main
 
 import (
-	"fmt"
+	"math"
 	"time"
+	"unsafe"
 )
 
-func wifiLabel(s espStatus) string {
-	if s.Link == "LAN" {
-		return bilingual("LAN / PoE – kein WLAN-RSSI", "LAN / PoE – no Wi-Fi RSSI")
-	}
-	if !s.HasRSSI {
-		return bilingual("WLAN-RSSI nicht verfügbar", "Wi-Fi RSSI unavailable")
-	}
-	return fmt.Sprintf("WLAN: %d dBm", s.RSSI)
-}
+var wifiPolyline = gp("Polyline")
+var wifiEllipse = gp("Ellipse")
+var wifiStock = gp("GetStockObject")
 
-// The update button occupies x=1001..1097 in the second header row.
-// Keep Wi-Fi in the free first row, or reserve space in the diagnostics
-// strip on narrow windows. Coordinates are shared with draw().
-func drawWifi(dc uintptr, x, y int, s espStatus, now time.Time) {
-	if s.fresh(now) && s.Detailed && s.Link == "LAN" {
-		txtRaw(dc, x, y, "LAN / PoE", fontSmall, headerText)
-		return
-	}
-	n := espWifiBars(s, now)
+// Draw three smooth circular arcs, a round dot, and four ascending bars.
+// This mirrors the Android signal graphic without depending on emoji fonts.
+func drawWifi(dc uintptr, x, y int, signal wifiPresentation, onHeader bool) {
 	col := rgb(137, 156, 177)
-	if n >= 3 {
+	inactive := rgb(61, 74, 89)
+	if signal.Bars >= 3 {
 		col = rgb(87, 219, 158)
 	}
-	if n == 2 {
+	if signal.Bars == 2 {
 		col = rgb(255, 203, 85)
 	}
-	if n == 1 {
+	if signal.Bars == 1 {
 		col = rgb(255, 117, 117)
 	}
-	// Small Wi-Fi fan, drawn rather than relying on a system emoji font.
-	for _, a := range []int{8, 5, 2} {
-		line(dc, x+9-a, y+11-a/2, x+9, y+8-a/2, col, 1)
-		line(dc, x+9, y+8-a/2, x+9+a, y+11-a/2, col, 1)
+	if !dark && !onHeader {
+		inactive = grid
+		switch signal.Bars {
+		case 0:
+			col = muted
+		case 1:
+			col = rgb(185, 42, 52)
+		case 2:
+			col = rgb(151, 96, 0)
+		default:
+			col = green
+		}
 	}
-	fill(dc, x+8, y+12, 2, 2, col)
+	if signal.LAN {
+		if onHeader {
+			col = headerText
+		} else {
+			col = ink
+		}
+		txtRaw(dc, x, y+1, signal.Label, fontSmall, col)
+		return
+	}
+	pen := ccall(makepen, 0, 2, col)
+	old := ccall(selectobj, dc, pen)
+	for _, radius := range []float64{5, 10, 15} {
+		var points [17]pt
+		for i := range points {
+			angle := (225 + 90*float64(i)/16) * math.Pi / 180
+			points[i] = pt{int32(x + 14 + int(math.Round(radius*math.Cos(angle)))), int32(y + 16 + int(math.Round(radius*math.Sin(angle))))}
+		}
+		ccall(wifiPolyline, dc, uintptr(unsafe.Pointer(&points[0])), uintptr(len(points)))
+	}
+	ccall(selectobj, dc, old)
+	ccall(deleteobj, pen)
+	brush := ccall(makebrush, col)
+	oldBrush := ccall(selectobj, dc, brush)
+	oldPen := ccall(selectobj, dc, ccall(wifiStock, 8)) // NULL_PEN
+	ccall(wifiEllipse, dc, uintptr(x+12), uintptr(y+14), uintptr(x+17), uintptr(y+18))
+	ccall(selectobj, dc, oldPen)
+	ccall(selectobj, dc, oldBrush)
+	ccall(deleteobj, brush)
 	for i := 0; i < 4; i++ {
-		c := rgb(61, 74, 89)
-		if i < n {
+		c := inactive
+		if i < signal.Bars {
 			c = col
 		}
 		h := 4 + i*4
-		fill(dc, x+23+5*i, y+16-h, 4, h, c)
+		fill(dc, x+30+7*i, y+18-h, 5, h, c)
 	}
-	label := "— dBm"
-	if n > 0 {
-		label = fmt.Sprintf("%d dBm", s.RSSI)
-	}
-	txtRaw(dc, x+48, y, label, fontSmall, col)
+	txtRaw(dc, x+61, y+1, signal.Label, fontSmall, col)
 }
 
 const ledLegendWidth = 474

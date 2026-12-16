@@ -260,9 +260,29 @@ func (c *Controller) startWithClearLocked(p Plan, mode string, clear bool) error
 	c.note += " | Teststart erst nach CLEAR-Bestätigung"
 	return nil
 }
+
+var errEarlyDecisionChanged = fmt.Errorf("Frühstopp-Entscheidung nicht mehr gültig")
+
+func (c *Controller) earlyDecisionAtLocked() time.Time {
+	if c.e.Running && c.e.State == earlyDecisionState && c.e.EarlyStop != nil {
+		return c.e.EarlyStop.DecisionAt
+	}
+	return time.Time{}
+}
+func (c *Controller) earlyDecisionPending(decisionAt time.Time) bool {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return !decisionAt.IsZero() && c.earlyDecisionAtLocked().Equal(decisionAt)
+}
 func (c *Controller) reviewEarly(decisionAt time.Time, proceed bool) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	return c.reviewEarlyLocked(decisionAt, proceed)
+}
+func (c *Controller) reviewEarlyLocked(decisionAt time.Time, proceed bool) error {
+	if decisionAt.IsZero() || !c.earlyDecisionAtLocked().Equal(decisionAt) {
+		return errEarlyDecisionChanged
+	}
 	if c.p == nil || c.stopUnconfirmed || c.resetPending {
 		return fmt.Errorf("Frühstopp-Entscheidung nicht mehr gültig")
 	}

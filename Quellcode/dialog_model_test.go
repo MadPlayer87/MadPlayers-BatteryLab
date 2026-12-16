@@ -36,7 +36,7 @@ func TestESPVisualNoInventedRSSI(t *testing.T) {
 	if len(v.Cards) != 4 || v.Cards[3].Progress != nil || v.Cards[3].Value != "LAN / PoE" {
 		t.Fatal(v)
 	}
-	s.Link = "WIFI"
+	s.Link = "WLAN"
 	v = espVisual(s, now, "en")
 	if v.Cards[3].Progress == nil || *v.Cards[3].Progress != .75 {
 		t.Fatal(v)
