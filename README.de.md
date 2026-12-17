@@ -14,6 +14,8 @@ BatteryLab ist eine native Windows-Anwendung für die Prüfung einzelner Batteri
 
 [Unterstütze BatteryLab freiwillig](https://buymeacoffee.com/madplayer)
 
+[Code signing policy / Codesignatur-Richtlinie](docs/CODE-SIGNING.md) · Die Windows-Authenticode-Signierung ist für freigegebene SignPath-Releases vorbereitet. Maßgeblich sind die Release-Hinweise und die tatsächliche Signatur; ältere unsignierte Builds bleiben unsigniert.
+
 <!-- batterylab-video-tutorial-start -->
 ## Video-Tutorials - BatteryLab 2.7.16
 
@@ -131,7 +133,7 @@ Die folgenden Aufnahmen stammen aus einer echten Bildschirmaufzeichnung vom 8. D
 ## Download und Schnellstart
 
 1. Unter **Releases** die Datei `MadPlayers_BatteryLab_2.7.19.exe` sowie `SHA256SUMS.txt` herunterladen.
-2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.19.exe` vergleichen. Die EXE ist **nicht signiert**; eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
+2. In einem beschreibbaren Ordner ablegen, z. B. `D:\BatteryLab`. Prüfsumme in PowerShell mit `Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.19.exe` vergleichen. Release-Hinweise und Authenticode-Signatur prüfen. Eine Prüfsumme ersetzt keine vertrauenswürdige Signatur.
 3. Programm öffnen und zuerst **Zyklus-Demo** ohne angeschlossene Zelle testen. Oben Deutsch oder Englisch auswählen.
 4. Für USB **USB / COM** und den CH340-Anschluss des Testers wählen. Originalsoftware vorher schließen. Für Netzwerkbetrieb die [Flash-Anleitung](docs/de/FLASH.md) beachten.
 

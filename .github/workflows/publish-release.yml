@@ -25,6 +25,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+      BL_WINDOWS_SIGNING: ${{ vars.BL_WINDOWS_SIGNING }}
     steps:
       - name: Verify builds and publish all release assets
         shell: bash
@@ -95,16 +96,36 @@ jobs:
           # Verify the six expected binaries again against their original manifests.
           (cd release; cat ../host/SHA256SUMS.txt ../appimages/SHA256SUMS-AppImage.txt ../android/SHA256SUMS-Android.txt > original-checksums; sha256sum --strict -c original-checksums; rm original-checksums)
           cp appimages/SHA256SUMS-AppImage.txt android/SHA256SUMS-Android.txt android/Android-signing-certificate.txt release/
+          # Use the verified signed output from this exact successful host workflow.
+          # Once a signed release exists, removal of the variable cannot silently downgrade trust.
+          signed_count="$(gh api --paginate "repos/$GH_REPO/actions/runs/$host/artifacts?per_page=100" --jq '.artifacts[] | select(.name == "BatteryLab-Windows-signed" and .expired == false) | .id' | wc -l | tr -d ' ')"
+          prior_signed="$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.draft == false and .prerelease == false and any(.assets[]; .name == "Windows-signing-certificate.txt")) | .tag_name')"
+          windows_note='Windows x64 (unsigned EXE)'
+          if [[ "$BL_WINDOWS_SIGNING" == required || -n "$prior_signed" || "$signed_count" != 0 ]]; then
+            [[ "$signed_count" == 1 ]] || { echo 'Verified signed Windows artifact missing or ambiguous; refusing publication.' >&2; exit 1; }
+            gh run download "$host" --name BatteryLab-Windows-signed --dir signed
+            [[ -f "signed/MadPlayers_BatteryLab_${version}.exe" && -f signed/SHA256SUMS-Windows.txt && -f signed/Windows-signing-certificate.txt ]]
+            (cd signed && sha256sum --strict -c SHA256SUMS-Windows.txt)
+            grep -Fxq 'Publisher: SignPath Foundation' signed/Windows-signing-certificate.txt
+            grep -Fxq 'Authenticode status: Valid' signed/Windows-signing-certificate.txt
+            grep -Fxq "Source commit: $sha" signed/Windows-signing-certificate.txt
+            grep -Fxq "Product version: $version" signed/Windows-signing-certificate.txt
+            cp "signed/MadPlayers_BatteryLab_${version}.exe" signed/SHA256SUMS-Windows.txt signed/Windows-signing-certificate.txt release/
+            windows_note='Windows x64 (Authenticode-signed by SignPath Foundation, verified on Windows)'
+          elif [[ -n "$BL_WINDOWS_SIGNING" ]]; then
+            echo 'Invalid BL_WINDOWS_SIGNING value; refusing publication.' >&2; exit 1
+          fi
           (cd release; sha256sum * > SHA256SUMS.txt)
           cat > notes.md <<NOTES
           ## BatteryLab $version — automated build
-          - Windows x64 (unsigned EXE), Linux x64 and ARM64, AppImages and Android companion (signed release APK).
+          - $windows_note, Linux x64 and ARM64, AppImages and Android companion (signed release APK).
           - Windows/Linux host tests, Java transport checks and all packaging jobs passed in CI.
           - Hardware and smartphone validation is separate; CI does not certify safe battery operation.
           - Android includes prefilled and selectable LiFePO4 single-cell test values. Verify cell specifications before starting.
           - Android remote control is opt-in at the PC. Use the documented pairing, fingerprint verification, supervision and independent hardware protection.
           - SHA-256 files verify integrity, not publisher identity. Android release APK uses the permanent publisher signing key. Existing debug installations may require one final reinstall; keep the signing key for future updates.
           - ESP32 firmware is not rebuilt by this workflow. See the repository's flash guide and changelog.
+          - Code signing policy: https://github.com/$GH_REPO/blob/$sha/docs/CODE-SIGNING.md
           - Source commit: $sha
           - Builds: https://github.com/$GH_REPO/actions/runs/$host and https://github.com/$GH_REPO/actions/runs/$companion
           NOTES

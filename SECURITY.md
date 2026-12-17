@@ -8,7 +8,7 @@ Report suspected vulnerabilities privately through GitHub's **Report a vulnerabi
 - Remote discovery: UDP 5001 (unauthenticated discovery), TCP 5000 (HMAC pairing for native bridge). Payload is not TLS-encrypted. Legacy TCP modes are less protected. Use trusted LAN/VPN only.
 - Optional web interface uses HTTP, port 8765, with credentials and locally authorised single-use starts (15 minutes). Do not expose it directly to the Internet. Allow only trusted private networks; use a suitable VPN for remote access.
 - Watchdog requests STOPP on communication failure; USB or power loss can prevent STOPP from reaching the tester. A green LED is not a safety confirmation. No automatic restart after failure.
-- Release EXE is unsigned. SHA-256 checksums detect accidental modification only when obtained through a trusted channel. Do not disable Defender/SmartScreen globally.
+- Older release EXEs are unsigned. See the [code signing policy](docs/CODE-SIGNING.md) and actual release signature. SHA-256 checksums detect accidental modification only when obtained through a trusted channel. Do not disable Defender/SmartScreen globally.
 
 Deutsch: Sicherheitsprobleme bitte vertraulich melden. Keine Zugangsdaten, privaten Messprotokolle oder personalisierten Firmware-Dateien veröffentlichen. Das Web-Interface nicht per Router-Portfreigabe ins Internet stellen.
 
@@ -20,4 +20,4 @@ Official Android releases use a persistent maintainer signing key. Never commit 
 
 ## Release updater
 
-The updater accesses the fixed public GitHub repository over HTTPS, accepts only newer stable versions and expected asset names, limits redirects to GitHub release hosts, checks byte count and SHA-256 before launch/install. The Windows checksum is not an independent signature; releases must be trusted, and the EXE is unsigned. Android also checks package ID, increasing version code and the installed APK signing certificate; Android verifies the signature on installation. No silent installation or test restart.
+The updater accesses the fixed public GitHub repository over HTTPS, accepts only newer stable versions and expected asset names, limits redirects to GitHub release hosts, checks byte count and SHA-256 before launch/install. The Windows checksum is not an independent signature; releases must be trusted. The existing updater checks hashes, not Authenticode publisher identity. Android also checks package ID, increasing version code and the installed APK signing certificate; Android verifies the signature on installation. No silent installation or test restart.

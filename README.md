@@ -14,6 +14,8 @@ BatteryLab is an independent native Windows application for single-cell battery 
 
 [Support BatteryLab voluntarily](https://buymeacoffee.com/madplayer)
 
+[Code signing policy](docs/CODE-SIGNING.md) · Windows Authenticode signing is prepared for approved SignPath releases. Check the actual release notes and signature; earlier unsigned builds stay unsigned.
+
 <!-- batterylab-video-tutorial-start -->
 ## Video tutorials - BatteryLab 2.7.16
 
@@ -131,7 +133,7 @@ These screenshots come from an actual screen recording on 8 December 2026, showi
 ## Download and start
 
 1. Open **Releases** in this repository and download `MadPlayers_BatteryLab_2.7.19.exe` and `SHA256SUMS.txt`.
-2. Save the EXE to a writable folder such as `D:\BatteryLab`. Verify the SHA-256 hash against the release checksum (`Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.19.exe`). The supplied binary is **unsigned**; a hash is not a trusted digital signature.
+2. Save the EXE to a writable folder such as `D:\BatteryLab`. Verify the SHA-256 hash against the release checksum (`Get-FileHash -Algorithm SHA256 .\MadPlayers_BatteryLab_2.7.19.exe`). Check the release notes and Authenticode signature. A hash is not a trusted digital signature.
 3. Open BatteryLab. Try **Cycle demo** without connecting any battery first. Choose English or German in the header.
 4. For direct USB, choose **USB / COM** and the tester's CH340 COM port. Close the vendor software before connecting. For remote use, follow the [firmware guide](docs/en/FLASH.md).
 
@@ -174,7 +176,7 @@ A blank dual-USB ESP32-S3 N16R8F can be configured from BatteryLab's built-in fi
 
 ## Build and contribute
 
-Go 1.23+; run `Build-Windows.cmd` or see [build instructions](docs/BUILD.md). Native bridge source: `ESP32-S3/`; its embedded copy is in `Quellcode/esp32firmware/`. ESP-IDF 5.5.x is required for firmware builds. The included GitHub Actions workflow runs host tests and builds an unsigned Windows artifact.
+Go 1.23+; run `Build-Windows.cmd` or see [build instructions](docs/BUILD.md). Native bridge source: `ESP32-S3/`; its embedded copy is in `Quellcode/esp32firmware/`. ESP-IDF 5.5.x is required for firmware builds. The included GitHub Actions workflow runs host tests, builds the Windows artifact, and submits it for signing when configured.
 
 ## ❤️ Support BatteryLab
 
